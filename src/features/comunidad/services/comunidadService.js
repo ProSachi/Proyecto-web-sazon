@@ -10,4 +10,18 @@ export const comunidadService = {
       throw error
     }
   },
+
+  async listarComentarios(idReceta) {
+    try {
+      const config =
+        idReceta !== undefined && idReceta !== null && idReceta !== ''
+          ? { params: { idReceta } }
+          : undefined
+      const response = await axiosClient.get('/comunidad', config)
+      return response.data
+    } catch (error) {
+      console.error('Error consultando comentarios de la comunidad', error)
+      throw error
+    }
+  },
 }
