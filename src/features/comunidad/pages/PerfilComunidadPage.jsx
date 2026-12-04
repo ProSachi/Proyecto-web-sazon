@@ -19,7 +19,7 @@ function PerfilComunidadPage() {
   return (
     <section className={styles.pagina}>
       <EncabezadoComunidad
-        etiqueta="Mi perfil · Comunidad"
+        etiqueta="Favoritos · Mi perfil"
         icono={<IconoCorazon lleno tamano={14} />}
         titulo={user?.name ? `Favoritos de ${user.name}` : 'Mis favoritos'}
         descripcion="Las recetas que guardas con el corazón aparecen aquí, en cualquier vista de Comunidad."
@@ -42,7 +42,7 @@ function PerfilComunidadPage() {
             tipo="vacio"
             titulo="Tu colección empieza aquí"
             mensaje="Guarda una receta con el corazón para encontrarla fácilmente después."
-            accion={<Link to="/comunidad">Explorar recetas</Link>}
+            accion={<Link to="/comunidad/favoritos">Explorar recetas</Link>}
           />
         )}
         {!cargando && !error && favoritas.length > 0 && <RejillaRecetas recetas={favoritas} etiqueta="Mis favoritos" />}

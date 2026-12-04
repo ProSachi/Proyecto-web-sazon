@@ -1,6 +1,8 @@
+import { useInclinacion3D } from '@/features/comunidad/hooks/useInclinacion3D'
 import styles from './ComentarioCard.module.css'
 
 function ComentarioCard({ comentario = {} }) {
+  const inclinacion = useInclinacion3D(5)
   const autor = comentario.autor ?? 'Usuario'
   const texto = comentario.texto ?? comentario.comentario ?? ''
   const calificacion = Number(
@@ -21,7 +23,7 @@ function ComentarioCard({ comentario = {} }) {
       : undefined
 
   return (
-    <article className={styles['comunidad-comentario-card']}>
+    <article className={styles['comunidad-comentario-card']} {...inclinacion}>
       <header className={styles.comentarioHeader}>
         <h3 className={styles.autor}>{autor}</h3>
         <span

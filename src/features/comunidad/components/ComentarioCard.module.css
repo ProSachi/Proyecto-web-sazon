@@ -1,4 +1,5 @@
 .comunidad-comentario-card {
+  composes: inclinable from './Inclinacion3D.module.css';
   display: grid;
   gap: var(--space-sm);
   height: 100%;

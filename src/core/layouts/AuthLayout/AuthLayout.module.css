@@ -163,6 +163,10 @@
   line-height: 1;
 }
 
+.breadcrumbModulo {
+  display: contents;
+}
+
 .mainContent {
   padding: var(--space-md);
   background: var(--color-bg-main);

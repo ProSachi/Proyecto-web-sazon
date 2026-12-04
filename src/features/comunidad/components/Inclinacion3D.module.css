@@ -1,0 +1,58 @@
+.inclinable {
+  position: relative;
+  transform: perspective(56rem) rotateX(var(--rot-x, 0deg)) rotateY(var(--rot-y, 0deg));
+  transition:
+    transform var(--transition-normal),
+    box-shadow var(--transition-normal);
+  will-change: transform;
+}
+
+.inclinable::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--brillo-x, 50%) var(--brillo-y, 50%),
+    color-mix(in srgb, var(--color-sidebar-text) 30%, transparent) 0%,
+    transparent 55%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-normal);
+}
+
+.inclinable[data-inclinado='true'] {
+  transition:
+    transform 90ms linear,
+    box-shadow var(--transition-normal);
+  box-shadow:
+    0 1.25rem 2.5rem color-mix(in srgb, var(--color-dark-brown) 20%, transparent),
+    0 0.25rem 0.75rem color-mix(in srgb, var(--color-dark-brown) 12%, transparent);
+}
+
+.inclinable[data-inclinado='true']::after {
+  opacity: 1;
+}
+
+:global([data-theme='dark']) .inclinable::after {
+  background: radial-gradient(
+    circle at var(--brillo-x, 50%) var(--brillo-y, 50%),
+    color-mix(in srgb, var(--color-accent) 18%, transparent) 0%,
+    transparent 55%
+  );
+}
+
+:global([data-theme='dark']) .inclinable[data-inclinado='true'] {
+  box-shadow:
+    0 1.25rem 2.5rem color-mix(in srgb, black 45%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inclinable,
+  .inclinable[data-inclinado='true'] {
+    transform: none;
+    transition: none;
+  }
+}

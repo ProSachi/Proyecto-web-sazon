@@ -52,9 +52,9 @@ describe('HU 6.3.3 · servicio de favoritos', () => {
 })
 
 describe('HU 6.3.3 · favoritos entre vistas con React Router', () => {
-  it('lo guardado en /comunidad/recetas/:id aparece en /comunidad/perfil sin recargar', async () => {
+  it('lo guardado en /comunidad/favoritos/recetas/:id aparece en /comunidad/favoritos/perfil sin recargar', async () => {
     const usuario = userEvent.setup()
-    renderizarEn('/comunidad/recetas/1')
+    renderizarEn('/comunidad/favoritos/recetas/1')
 
     await usuario.click(await screen.findByRole('button', { name: 'Guardar en favoritos' }))
     expect(await screen.findByRole('button', { name: 'Quitar de favoritos' })).toBeTruthy()
@@ -69,7 +69,7 @@ describe('HU 6.3.3 · favoritos entre vistas con React Router', () => {
   it('lo quitado en el perfil se refleja al volver a la receta', async () => {
     await comunidadService.alternarFavorito('1')
     const usuario = userEvent.setup()
-    renderizarEn('/comunidad/perfil')
+    renderizarEn('/comunidad/favoritos/perfil')
 
     const favoritos = await screen.findByRole('list', { name: 'Mis favoritos' })
     const tarjeta = within(favoritos).getByRole('article', { name: TITULO })
@@ -88,7 +88,7 @@ describe('HU 6.3.3 · favoritos entre vistas con React Router', () => {
   it('si el servicio falla, revierte, avisa con role="alert" y el perfil no cambia', async () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
     const usuario = userEvent.setup()
-    renderizarEn('/comunidad/recetas/1')
+    renderizarEn('/comunidad/favoritos/recetas/1')
 
     await usuario.click(await screen.findByRole('button', { name: 'Guardar en favoritos' }))
 
@@ -100,7 +100,7 @@ describe('HU 6.3.3 · favoritos entre vistas con React Router', () => {
   })
 
   it('una receta inexistente muestra un estado vacío con enlace de regreso', async () => {
-    renderizarEn('/comunidad/recetas/999')
+    renderizarEn('/comunidad/favoritos/recetas/999')
 
     expect(await screen.findByText('No encontramos esta receta')).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Volver a las recetas' })).toBeTruthy()

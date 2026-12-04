@@ -1,4 +1,5 @@
 .comunidad-receta-card {
+  composes: inclinable from './Inclinacion3D.module.css';
   display: flex;
   height: 100%;
   flex-direction: column;
@@ -7,11 +8,9 @@
   border-radius: 1.5rem;
   background: var(--color-surface);
   box-shadow: var(--shadow-sm);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .comunidad-receta-card:hover {
-  transform: translateY(-3px);
   box-shadow: var(--shadow-md);
 }
 

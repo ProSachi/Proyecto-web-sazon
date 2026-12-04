@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import FavoritoReceta from '@/features/comunidad/components/FavoritoReceta'
 import { IconoFlecha, IconoReloj } from '@/features/comunidad/components/Iconos'
+import { useInclinacion3D } from '@/features/comunidad/hooks/useInclinacion3D'
 import styles from './TarjetaReceta.module.css'
 
 const TONOS_MARCA = {
@@ -13,9 +14,10 @@ const TONOS_MARCA = {
 
 function TarjetaReceta({ receta }) {
   const tono = styles[TONOS_MARCA[receta.marca] ?? 'tono-verde']
+  const inclinacion = useInclinacion3D()
 
   return (
-    <article className={styles['comunidad-receta-card']} aria-label={receta.titulo}>
+    <article className={styles['comunidad-receta-card']} aria-label={receta.titulo} {...inclinacion}>
       <div className={`${styles.portada} ${tono}`}>
         <span className={styles.marca}>{receta.marca}</span>
         <span className={styles.categoria}>{receta.categoria}</span>
@@ -32,7 +34,7 @@ function TarjetaReceta({ receta }) {
             <IconoReloj tamano={14} />
             {receta.tiempo} · {receta.porciones} porciones
           </span>
-          <Link to={`/comunidad/recetas/${receta.id}`} className={styles.enlace}>
+          <Link to={`/comunidad/favoritos/recetas/${receta.id}`} className={styles.enlace}>
             Ver receta
             <IconoFlecha tamano={14} />
           </Link>
