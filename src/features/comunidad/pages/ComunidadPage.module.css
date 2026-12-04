@@ -7,3 +7,27 @@
   display: grid;
   gap: 1.25rem;
 }
+
+.calificacion {
+  display: grid;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.error,
+.mensaje {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.mensaje {
+  color: var(--color-primary-light);
+}
