@@ -7,9 +7,10 @@ export const formatearResumen = (valoraciones = []) => {
     1: 0,
   }
 
-  valoraciones.forEach(({ calificacion }) => {
-    if (Number.isInteger(calificacion) && calificacion >= 1 && calificacion <= 5) {
-      distribucion[calificacion]++
+  valoraciones.forEach((item) => {
+    const valor = Number(item.calificacion ?? item.puntuacion)
+    if (Number.isInteger(valor) && valor >= 1 && valor <= 5) {
+      distribucion[valor]++
     }
   })
 
@@ -25,10 +26,13 @@ export const formatearResumen = (valoraciones = []) => {
   )
 
   const promedio = total > 0 ? Number((suma / total).toFixed(1)) : 0
+  const etiqueta = total === 1 ? 'valoración' : 'valoraciones'
+  const texto = `${promedio.toFixed(1)} · ${total} ${etiqueta}`
 
   return {
     promedio,
     total,
     distribucion,
+    texto,
   }
 }

@@ -24,3 +24,7 @@
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
+
+:global([data-theme='dark']) .sobretitulo {
+  color: var(--color-accent);
+}

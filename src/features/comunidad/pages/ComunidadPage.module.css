@@ -31,3 +31,12 @@
 .mensaje {
   color: var(--color-primary-light);
 }
+
+.usuario {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+:global([data-theme='dark']) .mensaje {
+  color: var(--color-accent);
+}

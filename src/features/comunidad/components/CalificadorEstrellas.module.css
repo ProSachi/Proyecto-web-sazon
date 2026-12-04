@@ -1,35 +1,38 @@
-
 .calificador {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1.25rem;
-  padding: var(--space-lg);
-  margin-top: var(--space-lg);
-  background-color: var(--color-bg-main);
-  border: 1px solid var(--color-bg-secondary);
-  border-radius: var(--radius-lg);
+  display: grid;
+  width: 100%;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .calificador h3 {
   margin: 0;
-  color: var(--color-text);
-  font-size: var(--text-xl);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
 }
 
 .estrellas {
   display: flex;
+  justify-content: center;
   gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-main);
 }
 
 .estrellas button {
+  min-width: 2rem;
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--color-header-border);
-  font-size: 2.25rem;
+  color: var(--color-bg-secondary);
+  font-size: 2rem;
   cursor: pointer;
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition: color var(--transition-fast), transform var(--transition-fast);
 }
 
 .estrellas button:hover {
@@ -48,18 +51,20 @@
 
 .acciones {
   display: flex;
+  justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: var(--space-sm);
 }
 
 .acciones button {
-  padding: 0.625rem 1.25rem;
+  padding: 0.55rem 0.9rem;
   border: 1px solid var(--color-primary);
   border-radius: var(--radius-sm);
   background-color: var(--color-primary);
-  color: var(--color-sidebar-text);
+  color: var(--color-surface);
   font-weight: 600;
   cursor: pointer;
+  transition: opacity var(--transition-fast);
 }
 
 .acciones button:first-child {
@@ -74,6 +79,34 @@
 
 @media (max-width: 600px) {
   .calificador {
-    padding: var(--space-md);
+    gap: var(--space-sm);
   }
+
+  .estrellas {
+    gap: var(--space-xs);
+  }
+}
+
+:global([data-theme='dark']) .estrellas button {
+  color: color-mix(in srgb, var(--color-text-muted) 45%, transparent);
+}
+
+:global([data-theme='dark']) .estrellas button.seleccionada {
+  color: var(--color-support-yellow);
+}
+
+:global([data-theme='dark']) .estrellas button:focus-visible {
+  outline-color: var(--color-accent);
+}
+
+:global([data-theme='dark']) .acciones button {
+  border-color: var(--color-primary-light);
+  background-color: var(--color-primary-light);
+  color: var(--color-sidebar-text);
+}
+
+:global([data-theme='dark']) .acciones button:first-child {
+  border-color: var(--color-accent);
+  background-color: transparent;
+  color: var(--color-accent);
 }

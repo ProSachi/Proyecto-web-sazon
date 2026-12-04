@@ -43,3 +43,7 @@
     padding: var(--space-lg);
   }
 }
+
+:global([data-theme='dark']) .estrellas {
+  color: var(--color-support-yellow);
+}

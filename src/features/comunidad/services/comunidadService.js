@@ -1,5 +1,10 @@
 import axiosClient, { TOKEN_KEY, USER_KEY } from '@/core/api/axiosClient'
-import { RESENAS_COMUNIDAD, USUARIOS_COMUNIDAD } from '@/features/comunidad/services/comunidad'
+import {
+  RESENAS_COMUNIDAD,
+  USUARIOS_COMUNIDAD,
+  VALORACIONES_COMUNIDAD,
+} from '@/features/comunidad/services/comunidad'
+import { formatearResumen } from '@/features/comunidad/utils/formatearResumen'
 
 const RECURSO_FAVORITOS = '/favoritos'
 
@@ -135,6 +140,66 @@ const zonaComentarios = {
   },
 }
 
+const calificacionesLocales = []
+
+const zonaCalificaciones = {
+  async obtenerPromedioReceta(idReceta) {
+    const idNum = Number(idReceta)
+
+    if (usaModoLocal()) {
+      await esperar(LATENCIA_LOCAL_MS)
+      const registros = [...VALORACIONES_COMUNIDAD, ...calificacionesLocales].filter(
+        (valoracion) => valoracion.idReceta === idNum,
+      )
+      return formatearResumen(registros)
+    }
+
+    try {
+      const response = await axiosClient.get('/calificaciones', {
+        params: { id_receta: idNum },
+      })
+
+      const registros = Array.isArray(response.data) ? response.data : []
+      const filtrados = registros.filter(
+        (item) => Number(item.id_receta ?? item.idReceta) === idNum,
+      )
+
+      if (filtrados.length > 0) {
+        return formatearResumen(filtrados)
+      }
+    } catch (error) {
+      console.error('Error consultando calificaciones', error)
+      throw error
+    }
+
+    return formatearResumen(VALORACIONES_COMUNIDAD.filter((valoracion) => valoracion.idReceta === idNum))
+  },
+
+  async enviarCalificacion({ idReceta, idUsuario, puntuacion }) {
+    const registro = {
+      puntuacion,
+      fecha_calificacion: Math.floor(Date.now() / 1000),
+      id_usuario: idUsuario,
+      id_receta: Number(idReceta),
+    }
+
+    if (usaModoLocal()) {
+      await esperar(LATENCIA_LOCAL_MS)
+      verificarConexionYSesion()
+      calificacionesLocales.push({ idReceta: Number(idReceta), idUsuario, calificacion: puntuacion })
+      return registro
+    }
+
+    try {
+      const response = await axiosClient.post('/calificaciones', registro)
+      return response.data
+    } catch (error) {
+      console.error('Error registrando calificación', error)
+      throw error
+    }
+  },
+}
+
 export const comunidadService = {
   async getPublicaciones(params = {}) {
     try {
@@ -148,4 +213,5 @@ export const comunidadService = {
 
   ...zonaFavoritos,
   ...zonaComentarios,
+  ...zonaCalificaciones,
 }
