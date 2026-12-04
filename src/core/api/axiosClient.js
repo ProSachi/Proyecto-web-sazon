@@ -1,10 +1,11 @@
 import axios from 'axios'
+import { API_BASE_URL } from '@/core/api/api.config'
 
 const TOKEN_KEY = 'sazon.token'
 const USER_KEY = 'sazon.user'
 
 const axiosClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '',
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
