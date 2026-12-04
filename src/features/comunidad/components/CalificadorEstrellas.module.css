@@ -1,0 +1,79 @@
+
+.calificador {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  padding: var(--space-lg);
+  margin-top: var(--space-lg);
+  background-color: var(--color-bg-main);
+  border: 1px solid var(--color-bg-secondary);
+  border-radius: var(--radius-lg);
+}
+
+.calificador h3 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-xl);
+}
+
+.estrellas {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.estrellas button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-header-border);
+  font-size: 2.25rem;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.estrellas button:hover {
+  transform: scale(1.15);
+}
+
+.estrellas button.seleccionada {
+  color: var(--color-support-yellow);
+}
+
+.estrellas button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.acciones button {
+  padding: 0.625rem 1.25rem;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-primary);
+  color: var(--color-sidebar-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.acciones button:first-child {
+  background-color: transparent;
+  color: var(--color-primary);
+}
+
+.acciones button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .calificador {
+    padding: var(--space-md);
+  }
+}
