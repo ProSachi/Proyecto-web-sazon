@@ -8,3 +8,11 @@
   font-size: var(--text-sm);
   font-weight: 700;
 }
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}

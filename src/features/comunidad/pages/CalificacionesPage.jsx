@@ -1,12 +1,10 @@
 import { useAuth } from '@/core/context/useAuth'
 import CalificadorEstrellas from '@/features/comunidad/components/CalificadorEstrellas'
 import EncabezadoComunidad from '@/features/comunidad/components/EncabezadoComunidad'
-import ListaComentarios from '@/features/comunidad/components/ListaComentarios'
-import RejillaRecetas from '@/features/comunidad/components/RejillaRecetas'
+import { IconoEstrella } from '@/features/comunidad/components/Iconos'
 import ResumenEstrellas from '@/features/comunidad/components/ResumenEstrellas'
 import SeccionTitulo from '@/features/comunidad/components/SeccionTitulo'
 import SemillaComunidad from '@/features/comunidad/components/SemillaComunidad'
-import { RECETAS_DEMO } from '@/features/comunidad/data/recetasDemo'
 import { useCalificar } from '@/features/comunidad/hooks/useCalificar'
 import { usePromedioReceta } from '@/features/comunidad/hooks/usePromedioReceta'
 import {
@@ -15,11 +13,11 @@ import {
   VALORACIONES_COMUNIDAD,
 } from '@/features/comunidad/services/comunidad'
 import { comunidadService } from '@/features/comunidad/services/comunidadService'
-import styles from './ComunidadPage.module.css'
+import styles from './CalificacionesPage.module.css'
 
 const RECETA_CALIFICACION = RECETAS_COMUNIDAD[0]
 
-function ComunidadPage() {
+function CalificacionesPage() {
   const { user } = useAuth()
   const idUsuario = user?.id ?? 1
   const nombreUsuario = user?.name ?? 'Invitado Sazón'
@@ -48,19 +46,11 @@ function ComunidadPage() {
   return (
     <section className={styles.module}>
       <EncabezadoComunidad
-        titulo="Comunidad y Reseñas"
-        descripcion="Comparte experiencias, puntúa preparaciones y sigue recomendaciones de otros usuarios."
+        etiqueta="Calificaciones · Comunidad"
+        icono={<IconoEstrella lleno tamano={14} />}
+        titulo="Califica y descubre"
+        descripcion="Puntúa las preparaciones de 1 a 5 estrellas y mira cómo las valora el resto de la comunidad."
       />
-
-      <section className={styles.seccion} aria-labelledby="recetas-titulo">
-        <SeccionTitulo
-          id="recetas-titulo"
-          sobretitulo="Lo que se cocina hoy"
-          titulo="Recetas de la comunidad"
-          complemento={`${RECETAS_DEMO.length} recetas`}
-        />
-        <RejillaRecetas recetas={RECETAS_DEMO} etiqueta="Recetas de la comunidad" />
-      </section>
 
       <section className={styles.seccion} aria-labelledby="calificacion-titulo">
         <SeccionTitulo id="calificacion-titulo" sobretitulo="Valoraciones" titulo={RECETA_CALIFICACION.nombre} />
@@ -83,11 +73,6 @@ function ComunidadPage() {
         </article>
       </section>
 
-      <section className={styles.seccion} aria-labelledby="resenas-titulo">
-        <SeccionTitulo id="resenas-titulo" sobretitulo="Experiencias reales" titulo="Reseñas de la comunidad" />
-        <ListaComentarios idReceta={RECETA_CALIFICACION.id} />
-      </section>
-
       <SemillaComunidad
         valoraciones={VALORACIONES_COMUNIDAD}
         recetas={RECETAS_COMUNIDAD}
@@ -98,4 +83,4 @@ function ComunidadPage() {
   )
 }
 
-export default ComunidadPage
+export default CalificacionesPage
