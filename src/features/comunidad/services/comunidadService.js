@@ -1,4 +1,5 @@
 import axiosClient, { TOKEN_KEY, USER_KEY } from '@/core/api/axiosClient'
+import { RESENAS_COMUNIDAD, USUARIOS_COMUNIDAD } from '@/features/comunidad/services/comunidad'
 
 const RECURSO_FAVORITOS = '/favoritos'
 
@@ -103,6 +104,37 @@ export function reiniciarFavoritosLocales() {
   favoritosLocales.clear()
 }
 
+const nombreDeUsuario = (idUsuario) =>
+  USUARIOS_COMUNIDAD.find((usuario) => usuario.id === idUsuario)?.nombre ?? 'Usuario'
+
+const zonaComentarios = {
+  async listarComentarios(idReceta) {
+    const filtrarPorReceta = idReceta !== undefined && idReceta !== null && idReceta !== ''
+
+    if (usaModoLocal()) {
+      await esperar(LATENCIA_LOCAL_MS)
+      return RESENAS_COMUNIDAD.filter((resena) => !filtrarPorReceta || resena.idReceta === Number(idReceta)).map(
+        (resena) => ({
+          id: resena.id,
+          autor: nombreDeUsuario(resena.idUsuario),
+          comentario: resena.comentario,
+          calificacion: resena.calificacion,
+          fecha: resena.fecha,
+        }),
+      )
+    }
+
+    try {
+      const config = filtrarPorReceta ? { params: { idReceta } } : undefined
+      const response = await axiosClient.get('/comunidad', config)
+      return response.data
+    } catch (error) {
+      console.error('Error consultando comentarios de la comunidad', error)
+      throw error
+    }
+  },
+}
+
 export const comunidadService = {
   async getPublicaciones(params = {}) {
     try {
@@ -115,4 +147,5 @@ export const comunidadService = {
   },
 
   ...zonaFavoritos,
+  ...zonaComentarios,
 }

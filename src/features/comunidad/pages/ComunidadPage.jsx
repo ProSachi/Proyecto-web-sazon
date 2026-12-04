@@ -1,5 +1,6 @@
 import CalificadorEstrellas from '@/features/comunidad/components/CalificadorEstrellas'
 import EncabezadoComunidad from '@/features/comunidad/components/EncabezadoComunidad'
+import ListaComentarios from '@/features/comunidad/components/ListaComentarios'
 import RejillaRecetas from '@/features/comunidad/components/RejillaRecetas'
 import ResumenEstrellas from '@/features/comunidad/components/ResumenEstrellas'
 import SeccionTitulo from '@/features/comunidad/components/SeccionTitulo'
@@ -53,6 +54,11 @@ function ComunidadPage() {
             </p>
           )}
         </article>
+      </section>
+
+      <section className={styles.seccion} aria-labelledby="resenas-titulo">
+        <SeccionTitulo id="resenas-titulo" sobretitulo="Experiencias reales" titulo="Reseñas de la comunidad" />
+        <ListaComentarios idReceta={ID_RECETA_CALIFICACION} />
       </section>
     </section>
   )
