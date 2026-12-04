@@ -1,4 +1,4 @@
-.resumen {
+.comunidad-estrellas-resumen {
   display: grid;
   grid-template-columns: 1fr 1.5fr;
   gap: var(--space-xl);
@@ -78,9 +78,29 @@
   background: var(--color-primary);
 }
 
+.estado {
+  grid-template-columns: 1fr;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
 @media (max-width: 600px) {
-  .resumen {
+  .comunidad-estrellas-resumen {
     grid-template-columns: 1fr;
     gap: var(--space-lg);
   }
+}
+
+:global([data-theme='dark']) .promedio strong {
+  color: var(--color-accent);
+}
+
+:global([data-theme='dark']) .barra::-webkit-meter-optimum-value,
+:global([data-theme='dark']) .barra::-webkit-meter-suboptimum-value,
+:global([data-theme='dark']) .barra::-webkit-meter-even-less-good-value {
+  background: var(--color-accent);
+}
+
+:global([data-theme='dark']) .barra::-moz-meter-bar {
+  background: var(--color-accent);
 }
