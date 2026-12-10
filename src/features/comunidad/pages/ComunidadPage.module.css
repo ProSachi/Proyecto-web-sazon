@@ -1,16 +1,118 @@
-.module {
+.comunidad {
+  display: grid;
+  gap: var(--space-xl);
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+}
+
+.introduccion {
   display: grid;
   gap: var(--space-sm);
 }
 
-.module p {
+.introduccion > p:last-child {
   color: var(--color-text-muted);
 }
 
-.placeholderCard {
-  margin-top: var(--space-sm);
+.sobrelinea {
+  color: var(--color-primary-light);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+}
+
+.seccionComentarios {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.encabezadoComentarios {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+.encabezadoComentarios span {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.listaComentarios {
+  display: grid;
+  gap: var(--space-md);
+  list-style: none;
+}
+
+.comentario {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
   background: var(--color-surface);
-  border: 1px dashed color-mix(in srgb, var(--color-text-muted) 45%, transparent);
+  border: 1px solid var(--color-bg-secondary);
   border-radius: var(--radius-md);
-  padding: var(--space-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.detalleComentario {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+}
+
+.autor {
+  color: var(--color-green-night);
+  font-weight: 700;
+}
+
+.detalleComentario time {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.textoComentario {
+  overflow-wrap: anywhere;
+}
+
+.puntuacionComentario {
+  color: var(--color-primary-light);
+  letter-spacing: 0.08em;
+}
+
+.etiquetaAccesible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.estado,
+.estadoError {
+  padding: var(--space-md);
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-md);
+}
+
+.estadoError {
+  color: var(--color-danger);
+}
+
+@media (min-width: 768px) {
+  .comentario {
+    padding: var(--space-lg);
+  }
+}
+
+@media (min-width: 1024px) {
+  .comunidad {
+    gap: var(--space-2xl);
+  }
 }

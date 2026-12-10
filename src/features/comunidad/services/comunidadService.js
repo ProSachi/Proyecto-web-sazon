@@ -10,4 +10,14 @@ export const comunidadService = {
       throw error
     }
   },
+
+  async crearComentario(datos) {
+    try {
+      const response = await axiosClient.post('/comunidad', datos)
+      return response.data
+    } catch (error) {
+      console.error('Error creando comentario en comunidad', error)
+      throw error
+    }
+  },
 }
