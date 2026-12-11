@@ -16,8 +16,9 @@
 }
 
 .titulo {
-  margin-top: var(--space-xs);
-  font-size: var(--text-2xl);
+  margin-top: 0.125rem;
+  font-size: var(--text-xl);
+  line-height: 1.2;
 }
 
 .complemento {

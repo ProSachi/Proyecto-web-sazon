@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, useGLTF } from '@react-three/drei'
 import {
   AgXToneMapping,
@@ -30,6 +30,13 @@ const FACTOR_RADIO = 0.8
 const RESTITUCION = 1
 const AJUSTE_RAPIDEZ = 0.6
 const LIMITES = { izquierda: -0.6, derecha: 0.95, vertical: 0.85 }
+
+const ANCHO_REFERENCIA = 960
+const ESCALA_MINIMA = 0.62
+const ANCHO_COMPACTO = 640
+const HUECOS_COMPACTOS = 7
+
+const escalaPantalla = (ancho) => MathUtils.clamp(ancho / ANCHO_REFERENCIA, ESCALA_MINIMA, 1)
 
 const AJUSTES_MATERIAL = {
   tomate: { '*': { fisico: true, roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.25 } },
@@ -229,6 +236,8 @@ function ObjetoFlotante({ modelo: { nombre, url }, hueco, cuerposRef, animado })
   const ref = useRef()
   const { scene } = useGLTF(url)
   const { modelo, recursos, radioBase } = useMemo(() => prepararModelo(scene, nombre), [scene, nombre])
+  const ancho = useThree((estado) => estado.size.width)
+  const escalaObjetivo = hueco.escala * escalaPantalla(ancho)
 
   useEffect(() => () => recursos.forEach((recurso) => recurso.dispose()), [recursos])
 
@@ -237,7 +246,7 @@ function ObjetoFlotante({ modelo: { nombre, url }, hueco, cuerposRef, animado })
     if (!objeto) return
     const cuerpo = asegurarCuerpos(cuerposRef, state.viewport)[hueco.id]
 
-    const escalaActual = objeto.scale.x + (hueco.escala - objeto.scale.x) * Math.min(1, delta * 6)
+    const escalaActual = objeto.scale.x + (escalaObjetivo - objeto.scale.x) * Math.min(1, delta * 6)
     objeto.scale.setScalar(escalaActual)
 
     cuerpo.radio = radioBase * escalaActual
@@ -251,17 +260,20 @@ function ObjetoFlotante({ modelo: { nombre, url }, hueco, cuerposRef, animado })
       ref={ref}
       object={modelo}
       rotation={[hueco.fase, hueco.fase * 0.5, 0]}
-      scale={animado ? 0 : hueco.escala}
+      scale={animado ? 0 : escalaObjetivo}
     />
   )
 }
 
 function Escena({ asignados, animado }) {
   const cuerposRef = useRef(null)
+  const ancho = useThree((estado) => estado.size.width)
+  const visibles = ancho < ANCHO_COMPACTO ? HUECOS.slice(0, HUECOS_COMPACTOS) : HUECOS
 
   useFrame((state, delta) => {
     if (!animado) return
-    pasoFisico(asegurarCuerpos(cuerposRef, state.viewport), state.viewport, delta)
+    const cuerpos = asegurarCuerpos(cuerposRef, state.viewport).slice(0, visibles.length)
+    pasoFisico(cuerpos, state.viewport, delta)
   })
 
   return (
@@ -271,7 +283,7 @@ function Escena({ asignados, animado }) {
       <directionalLight position={[-4, 3, -6]} intensity={1.3} color="#dff3ff" />
       <Suspense fallback={null}>
         <EstudioDeLuz />
-        {HUECOS.map((hueco) => (
+        {visibles.map((hueco) => (
           <ObjetoFlotante
             key={`${hueco.id}-${asignados[hueco.id]}`}
             modelo={MODELOS[asignados[hueco.id]]}
