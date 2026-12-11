@@ -1,0 +1,69 @@
+.comunidad-eliminar,
+.icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.comunidad-eliminar {
+  padding: 0.5rem 0.875rem;
+  border-color: var(--color-bg-secondary);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.icono {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+}
+
+.comunidad-eliminar:hover,
+.icono:hover {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.comunidad-eliminar:focus-visible,
+.icono:focus-visible {
+  outline: 2px solid var(--color-danger);
+  outline-offset: 2px;
+}
+
+.mensaje {
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+.peligro {
+  padding: 0.625rem 1.125rem;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-danger);
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+}
+
+.peligro:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+:global([data-theme='dark']) .comunidad-eliminar,
+:global([data-theme='dark']) .icono {
+  color: var(--color-text);
+}
+
+:global([data-theme='dark']) .comunidad-eliminar:hover,
+:global([data-theme='dark']) .icono:hover {
+  color: #ff6b70;
+  border-color: #ff6b70;
+}
