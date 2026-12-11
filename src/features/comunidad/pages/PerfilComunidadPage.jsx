@@ -5,7 +5,7 @@ import EstadoVista from '@/features/comunidad/components/EstadoVista'
 import { IconoCorazon } from '@/features/comunidad/components/Iconos'
 import RejillaRecetas from '@/features/comunidad/components/RejillaRecetas'
 import SeccionTitulo from '@/features/comunidad/components/SeccionTitulo'
-import { RECETAS_DEMO } from '@/features/comunidad/data/recetasDemo'
+import { RECETAS_COMUNIDAD } from '@/features/comunidad/services/comunidad'
 import { useFavoritos } from '@/features/comunidad/hooks/useFavoritos'
 import styles from './PerfilComunidadPage.module.css'
 
@@ -13,8 +13,8 @@ function PerfilComunidadPage() {
   const { user } = useAuth()
   const { esFavorito, total, cargando, error } = useFavoritos()
 
-  const favoritas = RECETAS_DEMO.filter((receta) => esFavorito(receta.id))
-  const paraDescubrir = RECETAS_DEMO.filter((receta) => !esFavorito(receta.id))
+  const favoritas = RECETAS_COMUNIDAD.filter((receta) => esFavorito(receta.id))
+  const paraDescubrir = RECETAS_COMUNIDAD.filter((receta) => !esFavorito(receta.id))
 
   return (
     <section className={styles.pagina}>
@@ -33,7 +33,7 @@ function PerfilComunidadPage() {
           id="favoritas-titulo"
           sobretitulo="Tu colección personal"
           titulo="Mis favoritos"
-          complemento={`${favoritas.length} de ${RECETAS_DEMO.length} recetas`}
+          complemento={`${favoritas.length} de ${RECETAS_COMUNIDAD.length} recetas`}
         />
         {cargando && <EstadoVista tipo="cargando" mensaje="Cargando tus favoritos…" />}
         {error && <EstadoVista tipo="error" mensaje={error} />}

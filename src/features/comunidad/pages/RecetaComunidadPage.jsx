@@ -3,12 +3,15 @@ import EncabezadoComunidad from '@/features/comunidad/components/EncabezadoComun
 import EnlacePerfil from '@/features/comunidad/components/EnlacePerfil'
 import EstadoVista from '@/features/comunidad/components/EstadoVista'
 import FavoritoReceta from '@/features/comunidad/components/FavoritoReceta'
-import { buscarRecetaDemo } from '@/features/comunidad/data/recetasDemo'
+import PanelCalificacion from '@/features/comunidad/components/PanelCalificacion'
+import PanelComentarios from '@/features/comunidad/components/PanelComentarios'
+import SeccionTitulo from '@/features/comunidad/components/SeccionTitulo'
+import { buscarReceta } from '@/features/comunidad/services/comunidad'
 import styles from './RecetaComunidadPage.module.css'
 
 function RecetaComunidadPage() {
   const { idReceta } = useParams()
-  const receta = buscarRecetaDemo(idReceta)
+  const receta = buscarReceta(idReceta)
 
   if (!receta) {
     return (
@@ -22,10 +25,10 @@ function RecetaComunidadPage() {
   }
 
   return (
-    <section className={styles.pagina}>
+    <section className={styles.pagina} key={receta.id}>
       <EncabezadoComunidad
         etiqueta={`${receta.marca} · ${receta.categoria}`}
-        titulo={receta.titulo}
+        titulo={receta.nombre}
         descripcion={`${receta.descripcion} ${receta.tiempo} · ${receta.porciones} porciones.`}
         accion={
           <div className={styles.acciones}>
@@ -37,6 +40,13 @@ function RecetaComunidadPage() {
       <Link to="/comunidad/favoritos" className={styles.volver}>
         ← Volver a las recetas
       </Link>
+
+      <section className={styles.seccion} aria-labelledby="valoraciones-titulo">
+        <SeccionTitulo id="valoraciones-titulo" sobretitulo="Valoraciones" titulo="¿Qué tal te quedó?" />
+        <PanelCalificacion idReceta={receta.id} />
+      </section>
+
+      <PanelComentarios idReceta={receta.id} />
     </section>
   )
 }

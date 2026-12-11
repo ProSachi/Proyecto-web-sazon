@@ -2,13 +2,62 @@ export const RECETAS_COMUNIDAD = [
   {
     id: 128,
     nombre: 'Pasta Penne Doria con Rodajas Ranchera Zenú',
-    descripcion:
-      'Sopa hogareña con el toque especial de hierbas de huerta, tomates asados y reducción suave en mantequilla.',
+    marca: 'Doria',
+    categoria: 'Almuerzo',
+    descripcion: 'Sazón hogareño con hierbas de huerta, tomates asados y reducción suave en mantequilla.',
     tiempo: '25 min',
     porciones: 4,
     ahorro: '45% despensa',
   },
+  {
+    id: 129,
+    nombre: 'Arepas de choclo rellenas',
+    marca: 'Noel',
+    categoria: 'Desayuno',
+    descripcion: 'Arepas dulces de maíz tierno doradas en sartén y rellenas de queso campesino.',
+    tiempo: '30 min',
+    porciones: 6,
+  },
+  {
+    id: 130,
+    nombre: 'Lasaña casera de pollo',
+    marca: 'Doria',
+    categoria: 'Almuerzo',
+    descripcion: 'Capas de pasta, pollo desmechado en salsa de tomate y bechamel gratinada.',
+    tiempo: '60 min',
+    porciones: 8,
+  },
+  {
+    id: 131,
+    nombre: 'Ensalada fresca de atún',
+    marca: 'Zenú',
+    categoria: 'Cena ligera',
+    descripcion: 'Atún, mazorca, tomate y aguacate con aderezo de limón. Lista en minutos.',
+    tiempo: '10 min',
+    porciones: 2,
+  },
+  {
+    id: 132,
+    nombre: 'Brownies de chocolate',
+    marca: 'Chocolisto',
+    categoria: 'Postre',
+    descripcion: 'Húmedos por dentro, crocantes por fuera y con trozos de chocolate de mesa.',
+    tiempo: '45 min',
+    porciones: 12,
+  },
+  {
+    id: 133,
+    nombre: 'Sopa de lentejas',
+    marca: 'Sello Rojo',
+    categoria: 'Almuerzo',
+    descripcion: 'Lentejas con plátano, papa y hogao. Reconfortante y rendidora.',
+    tiempo: '50 min',
+    porciones: 6,
+  },
 ]
+
+export const buscarReceta = (idReceta) =>
+  RECETAS_COMUNIDAD.find((receta) => receta.id === Number(idReceta)) ?? null
 
 export const USUARIOS_COMUNIDAD = [
   { id: 1, nombre: 'Carlos Restrepo', ubicacion: 'Medellín · Chef Nivel 3', iniciales: 'CR' },
@@ -28,6 +77,15 @@ export const VALORACIONES_COMUNIDAD = [
   { id: 5, idReceta: 128, idUsuario: 5, calificacion: 4 },
   { id: 6, idReceta: 128, idUsuario: 6, calificacion: 5 },
   { id: 7, idReceta: 128, idUsuario: 7, calificacion: 4 },
+  { id: 8, idReceta: 129, idUsuario: 2, calificacion: 5 },
+  { id: 9, idReceta: 129, idUsuario: 5, calificacion: 4 },
+  { id: 10, idReceta: 130, idUsuario: 3, calificacion: 5 },
+  { id: 11, idReceta: 130, idUsuario: 6, calificacion: 5 },
+  { id: 12, idReceta: 130, idUsuario: 1, calificacion: 4 },
+  { id: 13, idReceta: 131, idUsuario: 7, calificacion: 3 },
+  { id: 14, idReceta: 131, idUsuario: 4, calificacion: 4 },
+  { id: 15, idReceta: 132, idUsuario: 5, calificacion: 5 },
+  { id: 16, idReceta: 133, idUsuario: 2, calificacion: 4 },
 ]
 
 export const RESENAS_COMUNIDAD = [
@@ -78,5 +136,31 @@ export const RESENAS_COMUNIDAD = [
     consejo: 'Truco: reserva agua de cocción para integrar mejor la pasta y la salsa.',
     meGusta: 12,
     respuestas: 7,
+  },
+  {
+    id: 4,
+    idReceta: 130,
+    idUsuario: 3,
+    calificacion: 5,
+    fecha: 'Hace 3 d',
+    comentario:
+      'La hice para el almuerzo del domingo y no sobró nada. Dejarla reposar diez minutos antes de cortarla hace que las capas queden firmes.',
+  },
+  {
+    id: 5,
+    idReceta: 129,
+    idUsuario: 5,
+    calificacion: 4,
+    fecha: 'Hace 5 d',
+    comentario:
+      'Quedaron muy suaves. Les puse un poco más de queso campesino y las doré a fuego medio para que no se quemaran por fuera.',
+  },
+  {
+    id: 6,
+    idReceta: 131,
+    idUsuario: 7,
+    calificacion: 3,
+    fecha: 'Hace 1 sem',
+    comentario: 'Rica y rápida, aunque le faltó un toque de sal. La próxima vez le agrego cebolla morada.',
   },
 ]

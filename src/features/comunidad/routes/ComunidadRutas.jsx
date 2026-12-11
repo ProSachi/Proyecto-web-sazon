@@ -13,9 +13,9 @@ function ComunidadRutas() {
         <Route index element={<Navigate to="favoritos" replace />} />
         <Route path="favoritos">
           <Route index element={<FavoritosPage />} />
-          <Route path="recetas/:idReceta" element={<RecetaComunidadPage />} />
           <Route path="perfil" element={<PerfilComunidadPage />} />
         </Route>
+        <Route path="recetas/:idReceta" element={<RecetaComunidadPage />} />
         <Route path="calificaciones" element={<CalificacionesPage />} />
         <Route path="comentarios" element={<ComentariosPage />} />
         <Route path="*" element={<Navigate to="favoritos" replace />} />
