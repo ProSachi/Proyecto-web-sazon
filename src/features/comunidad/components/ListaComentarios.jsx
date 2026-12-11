@@ -1,10 +1,7 @@
-import { useComentarios } from '@/features/comunidad/hooks/useComentarios'
 import ComentarioCard from './ComentarioCard'
 import styles from './ListaComentarios.module.css'
 
-function ListaComentarios({ idReceta }) {
-  const { comentarios, isLoading, error, empty } = useComentarios(idReceta)
-
+function ListaComentarios({ comentarios, isLoading, error, empty }) {
   if (isLoading) {
     return (
       <p className={styles.estado} role="status">
@@ -22,11 +19,11 @@ function ListaComentarios({ idReceta }) {
   }
 
   if (empty) {
-    return <p className={styles.estado}>Aún no hay comentarios para mostrar.</p>
+    return <p className={styles.estado}>Aún no hay comentarios. ¡Comparte el primero!</p>
   }
 
   return (
-    <ul className={styles.listaComentarios}>
+    <ul className={styles.listaComentarios} aria-label="Comentarios de la comunidad">
       {comentarios.map((comentario) => (
         <li className={styles.itemComentario} key={comentario.id}>
           <ComentarioCard comentario={comentario} />

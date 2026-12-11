@@ -112,21 +112,27 @@ export function reiniciarFavoritosLocales() {
 const nombreDeUsuario = (idUsuario) =>
   USUARIOS_COMUNIDAD.find((usuario) => usuario.id === idUsuario)?.nombre ?? 'Usuario'
 
+const comentariosLocales = []
+
+export function reiniciarComentariosLocales() {
+  comentariosLocales.length = 0
+}
+
 const zonaComentarios = {
   async listarComentarios(idReceta) {
     const filtrarPorReceta = idReceta !== undefined && idReceta !== null && idReceta !== ''
+    const esDeLaReceta = (registro) => !filtrarPorReceta || registro.idReceta === Number(idReceta)
 
     if (usaModoLocal()) {
       await esperar(LATENCIA_LOCAL_MS)
-      return RESENAS_COMUNIDAD.filter((resena) => !filtrarPorReceta || resena.idReceta === Number(idReceta)).map(
-        (resena) => ({
-          id: resena.id,
-          autor: nombreDeUsuario(resena.idUsuario),
-          comentario: resena.comentario,
-          calificacion: resena.calificacion,
-          fecha: resena.fecha,
-        }),
-      )
+      const semilla = RESENAS_COMUNIDAD.filter(esDeLaReceta).map((resena) => ({
+        id: resena.id,
+        autor: nombreDeUsuario(resena.idUsuario),
+        comentario: resena.comentario,
+        calificacion: resena.calificacion,
+        fecha: resena.fecha,
+      }))
+      return [...comentariosLocales.filter(esDeLaReceta), ...semilla]
     }
 
     try {
@@ -135,6 +141,34 @@ const zonaComentarios = {
       return response.data
     } catch (error) {
       console.error('Error consultando comentarios de la comunidad', error)
+      throw error
+    }
+  },
+
+  async crearComentario({ idReceta, idUsuario, autor, texto, puntuacion, imagen }) {
+    const nuevo = {
+      idReceta: Number(idReceta),
+      idUsuario,
+      autor,
+      comentario: texto,
+      calificacion: puntuacion,
+      fecha: new Date().toISOString(),
+      ...(imagen ? { imagen } : {}),
+    }
+
+    if (usaModoLocal()) {
+      await esperar(LATENCIA_LOCAL_MS)
+      verificarConexionYSesion()
+      const creado = { id: `local-${Date.now()}-${comentariosLocales.length}`, ...nuevo }
+      comentariosLocales.unshift(creado)
+      return creado
+    }
+
+    try {
+      const response = await axiosClient.post('/comunidad', nuevo)
+      return { ...nuevo, ...response.data }
+    } catch (error) {
+      console.error('Error creando comentario en comunidad', error)
       throw error
     }
   },
