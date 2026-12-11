@@ -158,6 +158,19 @@ describe('Detalle de receta · voto único con la reseña', () => {
     expect(await screen.findByText('4.6 · 8 valoraciones')).toBeTruthy()
   })
 
+  it('los comentarios sin foto muestran la imagen de la receta como referencia', async () => {
+    renderizarComentarios()
+
+    const lista = await screen.findByRole('list', { name: 'Comentarios de la comunidad' })
+    const conFoto = within(lista).getAllByRole('img', { name: /^Plato de / })
+    const deReferencia = within(lista).getAllByRole('img', {
+      name: 'Foto de referencia de Pasta Penne Doria con Rodajas Ranchera Zenú',
+    })
+    expect(conFoto.length + deReferencia.length).toBe(3)
+    expect(deReferencia.length).toBeGreaterThan(0)
+    expect(within(lista).getAllByText('Sin foto del autor · imagen de la receta')).toHaveLength(deReferencia.length)
+  })
+
   it('solo lista los comentarios de esa receta', async () => {
     renderizarComentarios()
 
