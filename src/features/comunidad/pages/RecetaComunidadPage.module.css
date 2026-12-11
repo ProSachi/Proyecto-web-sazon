@@ -16,10 +16,10 @@
 .portada {
   position: relative;
   width: 100%;
-  max-width: 20rem;
+  max-width: 17rem;
   flex-shrink: 0;
   margin-top: 3rem;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
   border: 4px solid color-mix(in srgb, var(--color-sidebar-text) 25%, transparent);
   border-radius: 1.5rem;
