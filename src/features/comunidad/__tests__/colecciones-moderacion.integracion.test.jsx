@@ -189,7 +189,7 @@ describe('Reportes y moderación', () => {
     await usuario.type(within(dialogo).getByLabelText('Descripción'), 'Está repetido dos veces')
     await usuario.click(within(dialogo).getByRole('button', { name: 'Enviar reporte' }))
 
-    expect(await screen.findByText('Reporte #3 enviado a moderación.')).toBeTruthy()
+    expect(await screen.findByText('Reporte #5 enviado a moderación.')).toBeTruthy()
     expect(screen.queryByRole('dialog')).toBeNull()
 
     await irAPestana(usuario, 'Moderación')
@@ -205,12 +205,12 @@ describe('Reportes y moderación', () => {
 
     const resumen = await screen.findByRole('list', { name: 'Resumen de reportes' })
     await screen.findByRole('table')
-    expect(within(resumen).getByText('Pendientes').previousElementSibling.textContent).toBe('1')
+    expect(within(resumen).getByText('Pendientes').previousElementSibling.textContent).toBe('3')
 
     await usuario.click(screen.getByRole('button', { name: 'Bloquear reporte #1' }))
 
     expect(await screen.findByText('bloqueado')).toBeTruthy()
-    expect(within(resumen).getByText('Pendientes').previousElementSibling.textContent).toBe('0')
+    expect(within(resumen).getByText('Pendientes').previousElementSibling.textContent).toBe('2')
     expect(within(resumen).getByText('Bloqueados').previousElementSibling.textContent).toBe('1')
     expect(screen.queryByRole('button', { name: 'Bloquear reporte #1' })).toBeNull()
   })

@@ -20,8 +20,9 @@ const mantenerFocoDentro = (evento, contenedor) => {
   }
 }
 
-function Dialogo({ sobretitulo, titulo, icono, onCerrar, children }) {
+function Dialogo({ sobretitulo, titulo, descripcion, icono, onCerrar, children }) {
   const idTitulo = useId()
+  const idDescripcion = useId()
   const cerrarRef = useRef(null)
   const dialogoRef = useRef(null)
   const onCerrarRef = useRef(onCerrar)
@@ -57,6 +58,7 @@ function Dialogo({ sobretitulo, titulo, icono, onCerrar, children }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={idTitulo}
+        aria-describedby={descripcion ? idDescripcion : undefined}
         onClick={(evento) => evento.stopPropagation()}
       >
         <header className={styles.cabecera}>
@@ -71,6 +73,11 @@ function Dialogo({ sobretitulo, titulo, icono, onCerrar, children }) {
             <IconoCerrar />
           </button>
         </header>
+        {descripcion && (
+          <p id={idDescripcion} className={styles.descripcion}>
+            {descripcion}
+          </p>
+        )}
         {children}
       </div>
     </div>,
