@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
 import { RECETAS_COMUNIDAD } from '@/features/comunidad/services/comunidad'
 import { comunidadService } from '@/features/comunidad/services/comunidadService'
-
-const ordenarPorValoracion = (a, b) =>
-  b.resumen.promedio - a.resumen.promedio || b.resumen.total - a.resumen.total
+import { ordenarRanking } from '@/features/comunidad/utils/ordenarRanking'
 
 export function useRankingRecetas(recetas = RECETAS_COMUNIDAD) {
   const [ranking, setRanking] = useState([])
@@ -20,7 +18,7 @@ export function useRankingRecetas(recetas = RECETAS_COMUNIDAD) {
       })),
     )
       .then((lista) => {
-        if (activo) setRanking([...lista].sort(ordenarPorValoracion))
+        if (activo) setRanking(ordenarRanking(lista))
       })
       .catch(() => {
         if (activo) setError('No pudimos cargar las valoraciones de las recetas.')
