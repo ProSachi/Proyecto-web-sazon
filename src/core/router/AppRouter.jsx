@@ -15,7 +15,7 @@ const RecetarioPage = lazy(() => import('@/features/recetario/RecetarioPage'))
 const DespensaPage = lazy(() => import('@/features/despensa/DespensaPage'))
 const NutricionPage = lazy(() => import('@/features/nutricion/NutricionPage'))
 const PlanificacionPage = lazy(() => import('@/features/planificacion/PlanificacionPage'))
-const ComunidadPage = lazy(() => import('@/features/comunidad/ComunidadPage'))
+const ComunidadPage = lazy(() => import('@/features/comunidad/pages/ComunidadPage'))
 const MercadeoPage = lazy(() => import('@/features/mercadeo/MercadeoPage'))
 
 function AppRouter() {
