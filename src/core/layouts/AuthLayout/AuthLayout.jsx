@@ -155,7 +155,6 @@ function AuthLayout() {
           </span>
           <strong>{activeModule.label}</strong>
         </span>
-        <span id="sazon-miga-modulo" className={styles.breadcrumbModulo} />
       </div>
 
       <aside className={`${styles.sidebar} ${isSidebarVisible ? styles.sidebarOpen : ''}`} aria-hidden={!isSidebarVisible}>
