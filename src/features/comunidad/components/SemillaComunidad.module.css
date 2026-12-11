@@ -127,3 +127,12 @@
 :global([data-theme='dark']) .tableWrap th {
   background-color: var(--color-bg-secondary);
 }
+
+.tableWrap:focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 2px;
+}
+
+:global([data-theme='dark']) .tableWrap:focus-visible {
+  outline-color: var(--color-accent);
+}

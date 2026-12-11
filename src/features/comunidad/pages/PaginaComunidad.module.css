@@ -8,6 +8,33 @@
   gap: 1.25rem;
 }
 
+.aviso,
+.avisoError {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.aviso {
+  background: color-mix(in srgb, var(--color-primary-light) 10%, transparent);
+  color: var(--color-primary-light);
+}
+
+.aviso:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.avisoError {
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+  color: var(--color-danger);
+}
+
 .rejilla {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
@@ -57,4 +84,9 @@
 
 :global([data-theme='dark']) .aprobado {
   border-left-color: var(--color-accent);
+}
+
+:global([data-theme='dark']) .aviso {
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  color: var(--color-accent);
 }

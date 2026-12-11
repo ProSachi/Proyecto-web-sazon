@@ -91,6 +91,86 @@ describe('Mis colecciones', () => {
   })
 })
 
+describe('Eliminar en Mis colecciones', () => {
+  it('quita una receta de la colección sin borrar la colección', async () => {
+    const usuario = userEvent.setup()
+    renderizarEn('/comunidad/colecciones')
+
+    const almuerzos = await screen.findByRole('article', { name: 'Almuerzos en familia' })
+    await usuario.click(
+      within(almuerzos).getByRole('button', { name: 'Quitar Sopa de lentejas de Almuerzos en familia' }),
+    )
+
+    expect((await screen.findByRole('status')).textContent).toBe(
+      'Quitaste «Sopa de lentejas» de «Almuerzos en familia».',
+    )
+    expect(within(almuerzos).queryByRole('link', { name: 'Sopa de lentejas' })).toBeNull()
+    expect(within(almuerzos).getByText('2 recetas')).toBeTruthy()
+  })
+
+  it('pide confirmación antes de eliminar la colección', async () => {
+    const usuario = userEvent.setup()
+    renderizarEn('/comunidad/colecciones')
+    await screen.findByRole('article', { name: 'Antojos dulces' })
+
+    await usuario.click(screen.getByRole('button', { name: 'Eliminar colección Antojos dulces' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Eliminar colección' })
+    await usuario.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('article', { name: 'Antojos dulces' })).toBeTruthy()
+
+    await usuario.click(screen.getByRole('button', { name: 'Eliminar colección Antojos dulces' }))
+    await usuario.click(
+      within(await screen.findByRole('dialog', { name: 'Eliminar colección' })).getByRole('button', {
+        name: 'Eliminar',
+      }),
+    )
+
+    expect((await screen.findByRole('status')).textContent).toBe('Eliminaste la colección «Antojos dulces».')
+    expect(screen.queryByRole('article', { name: 'Antojos dulces' })).toBeNull()
+    expect(screen.getByRole('article', { name: 'Almuerzos en familia' })).toBeTruthy()
+    expect(dialogo.isConnected).toBe(false)
+  })
+
+  it('con teclado el foco no sale del diálogo y vuelve al botón al cerrar', async () => {
+    const usuario = userEvent.setup()
+    renderizarEn('/comunidad/colecciones')
+    const boton = await screen.findByRole('button', { name: 'Eliminar colección Antojos dulces' })
+
+    boton.focus()
+    await usuario.keyboard('{Enter}')
+    const dialogo = await screen.findByRole('dialog', { name: 'Eliminar colección' })
+    expect(document.activeElement).toBe(within(dialogo).getByRole('button', { name: 'Cerrar' }))
+
+    await usuario.tab()
+    await usuario.tab()
+    expect(document.activeElement).toBe(within(dialogo).getByRole('button', { name: 'Eliminar' }))
+    await usuario.tab()
+    expect(document.activeElement).toBe(within(dialogo).getByRole('button', { name: 'Cerrar' }))
+    await usuario.tab({ shift: true })
+    expect(document.activeElement).toBe(within(dialogo).getByRole('button', { name: 'Eliminar' }))
+
+    await usuario.keyboard('{Escape}')
+    expect(document.activeElement).toBe(boton)
+  })
+
+  it('al eliminar todas las colecciones muestra el estado vacío', async () => {
+    const usuario = userEvent.setup()
+    renderizarEn('/comunidad/colecciones')
+    await screen.findByRole('list', { name: 'Mis colecciones' })
+
+    for (const nombre of ['Almuerzos en familia', 'Antojos dulces']) {
+      await usuario.click(screen.getByRole('button', { name: `Eliminar colección ${nombre}` }))
+      await usuario.click(
+        within(await screen.findByRole('dialog')).getByRole('button', { name: 'Eliminar' }),
+      )
+      await screen.findByText(`Eliminaste la colección «${nombre}».`)
+    }
+
+    expect(await screen.findByText('Todavía no tienes colecciones')).toBeTruthy()
+  })
+})
+
 describe('Reportes y moderación', () => {
   it('valida el reporte, lo envía y llega pendiente a Moderación', async () => {
     const usuario = userEvent.setup()

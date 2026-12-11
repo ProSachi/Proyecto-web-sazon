@@ -1,5 +1,11 @@
 .nav {
   overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.nav::-webkit-scrollbar {
+  display: none;
 }
 
 .lista {
@@ -32,6 +38,11 @@
   color: var(--color-primary-light);
 }
 
+.enlace:focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 2px;
+}
+
 .activo,
 .activo:hover {
   background: var(--color-primary-light);
@@ -50,6 +61,10 @@
 
 :global([data-theme='dark']) .enlace:hover {
   color: var(--color-accent);
+}
+
+:global([data-theme='dark']) .enlace:focus-visible {
+  outline-color: var(--color-accent);
 }
 
 :global([data-theme='dark']) .activo,

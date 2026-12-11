@@ -8,7 +8,7 @@ const ACCIONES = [
 
 function TablaReportes({ reportes = [], actualizando, onCambiarEstado }) {
   return (
-    <div className={styles['comunidad-tabla-reportes']}>
+    <div className={styles['comunidad-tabla-reportes']} role="region" aria-label="Tabla de reportes" tabIndex={0}>
       <table className={styles.tabla}>
         <caption className={styles.leyenda}>Reportes recibidos, del más reciente al más antiguo</caption>
         <thead>

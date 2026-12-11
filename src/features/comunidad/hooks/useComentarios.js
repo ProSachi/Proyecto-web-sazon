@@ -62,7 +62,14 @@ export function useComentarios(idReceta) {
     [idReceta, user?.name],
   )
 
+  const eliminarComentario = useCallback(async (idComentario) => {
+    await comunidadService.eliminarComentario(idComentario)
+    setComentarios((actuales) => actuales.filter((comentario) => comentario.id !== idComentario))
+  }, [])
+
+  const idUsuarioActual = user ? String(user.id ?? user.name) : null
+
   const empty = !isLoading && !error && comentarios.length === 0
 
-  return { comentarios, isLoading, isSubmitting, error, empty, agregarComentario }
+  return { comentarios, isLoading, isSubmitting, error, empty, agregarComentario, eliminarComentario, idUsuarioActual }
 }

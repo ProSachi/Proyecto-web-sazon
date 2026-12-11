@@ -121,3 +121,11 @@ export function IconoVerificado(props) {
     </Icono>
   )
 }
+
+export function IconoPapelera(props) {
+  return (
+    <Icono {...props}>
+      <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6" />
+    </Icono>
+  )
+}

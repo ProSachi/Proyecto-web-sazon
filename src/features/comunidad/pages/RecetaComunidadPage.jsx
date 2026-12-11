@@ -28,6 +28,8 @@ function DetalleReceta({ receta }) {
     cargandoResumen,
     errorResumen,
     publicarResena,
+    eliminarResena,
+    idUsuarioActual,
   } = useResenasReceta(receta.id)
 
   return (
@@ -77,7 +79,14 @@ function DetalleReceta({ receta }) {
           titulo="Reseñas de la comunidad"
           complemento={isLoading ? undefined : `${comentarios.length} comentarios`}
         />
-        <ListaComentarios comentarios={comentarios} isLoading={isLoading} error={error} empty={empty} />
+        <ListaComentarios
+          comentarios={comentarios}
+          isLoading={isLoading}
+          error={error}
+          empty={empty}
+          idUsuarioActual={idUsuarioActual}
+          onEliminar={eliminarResena}
+        />
       </section>
     </section>
   )

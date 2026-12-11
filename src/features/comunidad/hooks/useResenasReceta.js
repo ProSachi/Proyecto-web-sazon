@@ -5,7 +5,7 @@ import { usePromedioReceta } from '@/features/comunidad/hooks/usePromedioReceta'
 export function useResenasReceta(idReceta) {
   const comentarios = useComentarios(idReceta)
   const { resumen, cargando, error, recargar } = usePromedioReceta(idReceta)
-  const { agregarComentario } = comentarios
+  const { agregarComentario, eliminarComentario } = comentarios
 
   const publicarResena = useCallback(
     async (datos) => {
@@ -16,11 +16,20 @@ export function useResenasReceta(idReceta) {
     [agregarComentario, recargar],
   )
 
+  const eliminarResena = useCallback(
+    async (idComentario) => {
+      await eliminarComentario(idComentario)
+      await recargar()
+    },
+    [eliminarComentario, recargar],
+  )
+
   return {
     ...comentarios,
     resumen,
     cargandoResumen: cargando,
     errorResumen: error,
     publicarResena,
+    eliminarResena,
   }
 }

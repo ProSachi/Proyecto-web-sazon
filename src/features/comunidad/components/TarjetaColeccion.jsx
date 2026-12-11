@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import ConfirmarEliminar from '@/features/comunidad/components/ConfirmarEliminar'
+import { IconoCerrar } from '@/features/comunidad/components/Iconos'
 import ImagenReceta from '@/features/comunidad/components/ImagenReceta'
 import { useInclinacion3D } from '@/features/comunidad/hooks/useInclinacion3D'
 import { buscarReceta } from '@/features/comunidad/services/comunidad'
@@ -6,7 +8,7 @@ import styles from './TarjetaColeccion.module.css'
 
 const MAXIMO_MOSAICO = 4
 
-function TarjetaColeccion({ coleccion }) {
+function TarjetaColeccion({ coleccion, onEliminar, onQuitarReceta }) {
   const inclinacion = useInclinacion3D()
   const recetas = coleccion.recetas.map(buscarReceta).filter(Boolean)
   const mosaico = recetas.slice(0, MAXIMO_MOSAICO)
@@ -30,13 +32,35 @@ function TarjetaColeccion({ coleccion }) {
           </span>
           {coleccion.privada ? 'Privada' : 'Pública'}
         </p>
-        <h3 className={styles.nombre}>{coleccion.nombre}</h3>
+        <div className={styles.titulo}>
+          <h3 className={styles.nombre}>{coleccion.nombre}</h3>
+          {onEliminar && (
+            <ConfirmarEliminar
+              compacto
+              etiqueta={`Eliminar colección ${coleccion.nombre}`}
+              titulo="Eliminar colección"
+              mensaje={`¿Eliminar «${coleccion.nombre}»? Las recetas seguirán en la comunidad; solo se borra la colección.`}
+              onConfirmar={() => onEliminar(coleccion)}
+            />
+          )}
+        </div>
         {coleccion.descripcion && <p className={styles.descripcion}>{coleccion.descripcion}</p>}
         {recetas.length > 0 && (
           <ul className={styles.recetas} aria-label={`Recetas de ${coleccion.nombre}`}>
             {recetas.map((receta) => (
-              <li key={receta.id}>
+              <li key={receta.id} className={styles.chip}>
                 <Link to={`/comunidad/recetas/${receta.id}`}>{receta.nombre}</Link>
+                {onQuitarReceta && (
+                  <button
+                    type="button"
+                    className={styles.quitar}
+                    aria-label={`Quitar ${receta.nombre} de ${coleccion.nombre}`}
+                    title="Quitar de la colección"
+                    onClick={() => onQuitarReceta(coleccion, receta.id)}
+                  >
+                    <IconoCerrar tamano={12} />
+                  </button>
+                )}
               </li>
             ))}
           </ul>

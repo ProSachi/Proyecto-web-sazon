@@ -30,6 +30,15 @@ function obtenerIdUsuarioActual() {
   }
 }
 
+const idUsuarioSesion = () => {
+  try {
+    const usuario = JSON.parse(localStorage.getItem(USER_KEY) ?? 'null')
+    return String(usuario?.id ?? usuario?.name ?? ID_USUARIO_DEMO)
+  } catch {
+    return ID_USUARIO_DEMO
+  }
+}
+
 function verificarConexionYSesion() {
   if (!navigator.onLine) throw new Error('Sin conexión a internet')
   if (!localStorage.getItem(TOKEN_KEY)) throw new Error('La sesión expiró')
@@ -136,6 +145,7 @@ const zonaComentarios = {
         comentario: resena.comentario,
         calificacion: resena.calificacion,
         fecha: resena.fecha,
+        idUsuario: String(resena.idUsuario),
         ...(resena.imagen ? { imagen: resena.imagen } : {}),
       }))
       return [...comentariosLocales.filter(esDeLaReceta), ...semilla]
@@ -167,7 +177,7 @@ const zonaComentarios = {
       verificarConexionYSesion()
       const creado = { id: `local-${Date.now()}-${comentariosLocales.length}`, ...nuevo }
       comentariosLocales.unshift(creado)
-      registrarVotoLocal({ idReceta, idUsuario, calificacion: puntuacion })
+      registrarVotoLocal({ idReceta, idUsuario, calificacion: puntuacion, idComentario: creado.id })
       return creado
     }
 
@@ -180,12 +190,45 @@ const zonaComentarios = {
       throw error
     }
   },
+
+  async eliminarComentario(idComentario) {
+    if (usaModoLocal()) {
+      await esperar(LATENCIA_LOCAL_MS)
+      verificarConexionYSesion()
+      const indice = comentariosLocales.findIndex((comentario) => comentario.id === idComentario)
+      if (indice === -1) throw new Error('Solo puedes eliminar los comentarios que publicaste.')
+      if (comentariosLocales[indice].idUsuario !== idUsuarioSesion()) {
+        throw new Error('Solo puedes eliminar los comentarios que publicaste.')
+      }
+      comentariosLocales.splice(indice, 1)
+      quitarVotoLocal(idComentario)
+      return idComentario
+    }
+
+    try {
+      await axiosClient.delete(`/comunidad/${idComentario}`)
+      return idComentario
+    } catch (error) {
+      console.error('Error eliminando comentario de la comunidad', error)
+      throw error
+    }
+  },
 }
 
 const calificacionesLocales = []
 
-function registrarVotoLocal({ idReceta, idUsuario, calificacion }) {
-  calificacionesLocales.push({ idReceta: Number(idReceta), idUsuario: String(idUsuario), calificacion })
+function registrarVotoLocal({ idReceta, idUsuario, calificacion, idComentario }) {
+  calificacionesLocales.push({
+    idReceta: Number(idReceta),
+    idUsuario: String(idUsuario),
+    calificacion,
+    ...(idComentario ? { idComentario } : {}),
+  })
+}
+
+function quitarVotoLocal(idComentario) {
+  const indice = calificacionesLocales.findIndex((voto) => voto.idComentario === idComentario)
+  if (indice !== -1) calificacionesLocales.splice(indice, 1)
 }
 
 export function reiniciarCalificacionesLocales() {
@@ -261,13 +304,21 @@ const siguienteId = (lista) => lista.reduce((maximo, item) => Math.max(maximo, N
 const conRecetaSinDuplicar = (recetas, idReceta) =>
   recetas.includes(Number(idReceta)) ? recetas : [...recetas, Number(idReceta)]
 
-const idUsuarioSesion = () => {
-  try {
-    const usuario = JSON.parse(localStorage.getItem(USER_KEY) ?? 'null')
-    return String(usuario?.id ?? usuario?.name ?? ID_USUARIO_DEMO)
-  } catch {
-    return ID_USUARIO_DEMO
+const sinReceta = (recetas, idReceta) => recetas.filter((id) => id !== Number(idReceta))
+
+const coleccionPropia = (idColeccion) => {
+  const coleccion = coleccionesLocales.find((actual) => actual.id === Number(idColeccion))
+  if (!coleccion || coleccion.idUsuario !== idUsuarioSesion()) {
+    throw new Error(`La colección ${idColeccion} no existe`)
   }
+  return coleccion
+}
+
+const reemplazarColeccion = (actualizada) => {
+  coleccionesLocales = coleccionesLocales.map((coleccion) =>
+    coleccion.id === actualizada.id ? actualizada : coleccion,
+  )
+  return structuredClone(actualizada)
 }
 
 const zonaColecciones = {
@@ -312,13 +363,8 @@ const zonaColecciones = {
     if (usaModoLocal()) {
       await esperar(LATENCIA_LOCAL_MS)
       verificarConexionYSesion()
-      const actual = coleccionesLocales.find((coleccion) => coleccion.id === Number(idColeccion))
-      if (!actual) throw new Error(`La colección ${idColeccion} no existe`)
-      const actualizada = { ...actual, recetas: conRecetaSinDuplicar(actual.recetas, idReceta) }
-      coleccionesLocales = coleccionesLocales.map((coleccion) =>
-        coleccion.id === actual.id ? actualizada : coleccion,
-      )
-      return structuredClone(actualizada)
+      const actual = coleccionPropia(idColeccion)
+      return reemplazarColeccion({ ...actual, recetas: conRecetaSinDuplicar(actual.recetas, idReceta) })
     }
 
     try {
@@ -330,6 +376,45 @@ const zonaColecciones = {
       return data
     } catch (error) {
       console.error('Error agregando receta a la colección', error)
+      throw error
+    }
+  },
+
+  async quitarRecetaDeColeccion(idReceta, idColeccion) {
+    if (usaModoLocal()) {
+      await esperar(LATENCIA_LOCAL_MS)
+      verificarConexionYSesion()
+      const actual = coleccionPropia(idColeccion)
+      return reemplazarColeccion({ ...actual, recetas: sinReceta(actual.recetas, idReceta) })
+    }
+
+    try {
+      const { data: actual } = await axiosClient.get(`/colecciones/${idColeccion}`)
+      const { data } = await axiosClient.put(`/colecciones/${idColeccion}`, {
+        ...actual,
+        recetas: sinReceta(actual.recetas.map(Number), idReceta),
+      })
+      return data
+    } catch (error) {
+      console.error('Error quitando receta de la colección', error)
+      throw error
+    }
+  },
+
+  async eliminarColeccion(idColeccion) {
+    if (usaModoLocal()) {
+      await esperar(LATENCIA_LOCAL_MS)
+      verificarConexionYSesion()
+      const actual = coleccionPropia(idColeccion)
+      coleccionesLocales = coleccionesLocales.filter((coleccion) => coleccion.id !== actual.id)
+      return actual.id
+    }
+
+    try {
+      await axiosClient.delete(`/colecciones/${idColeccion}`)
+      return Number(idColeccion)
+    } catch (error) {
+      console.error('Error eliminando colección', error)
       throw error
     }
   },
