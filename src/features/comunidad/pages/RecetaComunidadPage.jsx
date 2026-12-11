@@ -86,6 +86,10 @@ function DetalleReceta({ receta }) {
           empty={empty}
           idUsuarioActual={idUsuarioActual}
           onEliminar={eliminarResena}
+          relleno={{
+            titulo: '¿Ya la preparaste?',
+            mensaje: 'Usa el formulario de arriba para calificarla y subir la foto de tu plato.',
+          }}
         />
       </section>
     </section>

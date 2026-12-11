@@ -4,7 +4,8 @@ import { formatearFecha } from '@/features/comunidad/utils/formatearFecha'
 import { ordenarRanking } from '@/features/comunidad/utils/ordenarRanking'
 import { resumirFavoritos } from '@/features/comunidad/utils/resumirFavoritos'
 import { unificarVotos } from '@/features/comunidad/utils/unificarVotos'
-import { urlImagen } from '@/features/comunidad/utils/urlImagen'
+import { contarColumnas, contarHuecos } from '@/features/comunidad/utils/contarHuecos'
+import { srcSetImagen, urlImagen } from '@/features/comunidad/utils/urlImagen'
 
 describe('utilidades puras de Comunidad', () => {
   it('unificarVotos deja un solo voto por usuario y receta, el más reciente', () => {
@@ -62,5 +63,22 @@ describe('utilidades puras de Comunidad', () => {
     expect(urlImagen(src, 'miniatura')).toBe(`${src}/medium`)
     expect(urlImagen(src, 'completa')).toBe(src)
     expect(urlImagen('data:image/png;base64,AAA', 'miniatura')).toBe('data:image/png;base64,AAA')
+  })
+
+  it('contarHuecos calcula cuántas celdas quedan libres en la última fila', () => {
+    expect(contarColumnas('315px 315px 315px 315px')).toBe(4)
+    expect(contarColumnas('none')).toBe(1)
+    expect(contarHuecos(6, 4)).toBe(2)
+    expect(contarHuecos(6, 3)).toBe(0)
+    expect(contarHuecos(5, 3)).toBe(1)
+    expect(contarHuecos(3, 1)).toBe(0)
+    expect(contarHuecos(0, 4)).toBe(0)
+  })
+
+  it('srcSetImagen ofrece los tres tamaños de TheMealDB y nada para otras fuentes', () => {
+    const src = 'https://www.themealdb.com/images/media/meals/abc.jpg'
+    expect(srcSetImagen(src)).toBe(`${src}/small 250w, ${src}/medium 350w, ${src}/large 700w`)
+    expect(srcSetImagen('blob:foto')).toBeUndefined()
+    expect(srcSetImagen('')).toBeUndefined()
   })
 })

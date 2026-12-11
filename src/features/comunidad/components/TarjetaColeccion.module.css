@@ -16,36 +16,53 @@
 }
 
 .mosaico {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   grid-template-rows: repeat(2, 1fr);
   gap: 0.25rem;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 1.125rem;
+}
+
+.celda {
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+}
+
+.mas,
+.libre {
+  display: grid;
+  place-items: center;
   background: var(--color-bg-secondary);
+  color: var(--color-text-muted);
 }
 
-.mosaico[data-cantidad='1'] .celda {
-  grid-column: 1 / -1;
-  grid-row: 1 / -1;
+.mas {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  color: var(--color-primary);
 }
 
-.mosaico[data-cantidad='2'] .celda {
-  grid-row: 1 / -1;
-}
-
-.mosaico[data-cantidad='3'] .celda:first-child {
-  grid-row: 1 / -1;
+.libre {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-bg-secondary) 0 0.75rem,
+    color-mix(in srgb, var(--color-bg-secondary) 70%, var(--color-surface)) 0.75rem 1.5rem
+  );
+  opacity: 0.8;
 }
 
 .vacio {
+  position: absolute;
+  inset: 0;
   display: grid;
-  grid-column: 1 / -1;
-  grid-row: 1 / -1;
   place-items: center;
   font-size: var(--text-sm);
-  color: var(--color-text-muted);
+  font-weight: 700;
+  color: var(--color-text);
 }
 
 .cuerpo {

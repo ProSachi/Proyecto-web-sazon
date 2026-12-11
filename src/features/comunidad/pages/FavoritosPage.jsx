@@ -57,7 +57,18 @@ function FavoritosPage() {
           />
         )}
         {!cargando && !error && favoritas.length > 0 && (
-          <RejillaRecetas recetas={favoritas} resumenes={resumenes} etiqueta="Mis favoritos" />
+          <RejillaRecetas
+            recetas={favoritas}
+            resumenes={resumenes}
+            etiqueta="Mis favoritos"
+            relleno={{
+              icono: <IconoCorazon tamano={22} />,
+              titulo: 'Guarda más recetas',
+              mensaje: 'Toca el corazón en cualquier receta para tenerla siempre a mano.',
+              ruta: '/comunidad/valoraciones',
+              accion: 'Ver recetas',
+            }}
+          />
         )}
       </section>
     </section>

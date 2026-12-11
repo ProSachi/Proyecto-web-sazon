@@ -35,3 +35,9 @@
     gap: var(--space-lg);
   }
 }
+
+@media (min-width: 1280px) {
+  .listaComentarios {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

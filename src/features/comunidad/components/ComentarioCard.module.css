@@ -1,7 +1,7 @@
 .comunidad-comentario-card {
   composes: inclinable from './Inclinacion3D.module.css';
-  display: grid;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-sm);
   height: 100%;
   padding: var(--space-md);
@@ -58,18 +58,6 @@
 .texto {
   color: var(--color-text);
   overflow-wrap: anywhere;
-}
-
-.figura {
-  overflow: hidden;
-  border-radius: 1rem;
-}
-
-.figura img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
 }
 
 @media (min-width: 768px) {
