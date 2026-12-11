@@ -1,7 +1,9 @@
+import { Link } from 'react-router-dom'
 import { useInclinacion3D } from '@/features/comunidad/hooks/useInclinacion3D'
+import { buscarReceta } from '@/features/comunidad/services/comunidad'
 import styles from './ComentarioCard.module.css'
 
-function ComentarioCard({ comentario = {} }) {
+function ComentarioCard({ comentario = {}, conReceta = false }) {
   const inclinacion = useInclinacion3D(5)
   const autor = comentario.autor ?? 'Usuario'
   const texto = comentario.texto ?? comentario.comentario ?? ''
@@ -13,6 +15,7 @@ function ComentarioCard({ comentario = {} }) {
     : 0
   const fecha = comentario.fecha ?? comentario.createdAt
   const foto = comentario.imagenUrl ?? comentario.imagen
+  const receta = conReceta ? buscarReceta(comentario.idReceta) : null
   const fechaDate = fecha ? new Date(fecha) : null
   const fechaFormateada =
     fechaDate && !Number.isNaN(fechaDate.getTime())
@@ -42,6 +45,11 @@ function ComentarioCard({ comentario = {} }) {
         {fechaFormateada}
       </time>
       <p className={styles.texto}>{texto}</p>
+      {receta && (
+        <Link to={`/comunidad/recetas/${receta.id}`} className={styles.receta}>
+          {receta.nombre}
+        </Link>
+      )}
       {foto && (
         <figure className={styles.figura}>
           <img src={foto} alt={`Plato de ${autor}`} loading="lazy" />

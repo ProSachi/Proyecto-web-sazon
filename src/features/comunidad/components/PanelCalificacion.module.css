@@ -1,0 +1,32 @@
+.comunidad-panel-calificacion {
+  display: grid;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.error,
+.mensaje {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.mensaje {
+  color: var(--color-primary-light);
+}
+
+.usuario {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+:global([data-theme='dark']) .mensaje {
+  color: var(--color-accent);
+}

@@ -127,6 +127,7 @@ const zonaComentarios = {
       await esperar(LATENCIA_LOCAL_MS)
       const semilla = RESENAS_COMUNIDAD.filter(esDeLaReceta).map((resena) => ({
         id: resena.id,
+        idReceta: resena.idReceta,
         autor: nombreDeUsuario(resena.idUsuario),
         comentario: resena.comentario,
         calificacion: resena.calificacion,

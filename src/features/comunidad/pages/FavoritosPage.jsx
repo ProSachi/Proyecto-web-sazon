@@ -3,7 +3,7 @@ import EnlacePerfil from '@/features/comunidad/components/EnlacePerfil'
 import { IconoCorazon } from '@/features/comunidad/components/Iconos'
 import RejillaRecetas from '@/features/comunidad/components/RejillaRecetas'
 import SeccionTitulo from '@/features/comunidad/components/SeccionTitulo'
-import { RECETAS_DEMO } from '@/features/comunidad/data/recetasDemo'
+import { RECETAS_COMUNIDAD } from '@/features/comunidad/services/comunidad'
 import { useFavoritos } from '@/features/comunidad/hooks/useFavoritos'
 import styles from './FavoritosPage.module.css'
 
@@ -28,9 +28,9 @@ function FavoritosPage() {
           id="recetas-titulo"
           sobretitulo="Lo que se cocina hoy"
           titulo="Recetas de la comunidad"
-          complemento={`${RECETAS_DEMO.length} recetas`}
+          complemento={`${RECETAS_COMUNIDAD.length} recetas`}
         />
-        <RejillaRecetas recetas={RECETAS_DEMO} etiqueta="Recetas de la comunidad" />
+        <RejillaRecetas recetas={RECETAS_COMUNIDAD} etiqueta="Recetas de la comunidad" />
       </section>
     </section>
   )

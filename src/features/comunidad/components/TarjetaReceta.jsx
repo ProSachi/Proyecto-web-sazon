@@ -17,7 +17,7 @@ function TarjetaReceta({ receta }) {
   const inclinacion = useInclinacion3D()
 
   return (
-    <article className={styles['comunidad-receta-card']} aria-label={receta.titulo} {...inclinacion}>
+    <article className={styles['comunidad-receta-card']} aria-label={receta.nombre} {...inclinacion}>
       <div className={`${styles.portada} ${tono}`}>
         <span className={styles.marca}>{receta.marca}</span>
         <span className={styles.categoria}>{receta.categoria}</span>
@@ -27,14 +27,14 @@ function TarjetaReceta({ receta }) {
       </div>
 
       <div className={styles.cuerpo}>
-        <h3 className={styles.titulo}>{receta.titulo}</h3>
+        <h3 className={styles.titulo}>{receta.nombre}</h3>
         <p className={styles.descripcion}>{receta.descripcion}</p>
         <footer className={styles.pie}>
           <span className={styles.tiempo}>
             <IconoReloj tamano={14} />
             {receta.tiempo} · {receta.porciones} porciones
           </span>
-          <Link to={`/comunidad/favoritos/recetas/${receta.id}`} className={styles.enlace}>
+          <Link to={`/comunidad/recetas/${receta.id}`} className={styles.enlace}>
             Ver receta
             <IconoFlecha tamano={14} />
           </Link>
