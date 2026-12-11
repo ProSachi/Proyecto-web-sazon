@@ -10,7 +10,9 @@ const MOTIVOS_REPORTE = [
   'Contenido engañoso',
   'Spam o publicidad',
   'Contenido duplicado',
+  'Información inadecuada',
   'Privacidad',
+  'Otro motivo',
 ]
 
 const DATOS_INICIALES = { motivo: '', descripcion: '' }
@@ -115,7 +117,13 @@ function ModalReporte({ tipo, idContenido, idReceta, descripcion, compacto = fal
         </span>
       )}
       {abierto && (
-        <Dialogo sobretitulo={descripcion} titulo={etiqueta} icono={<IconoBandera tamano={18} />} onCerrar={cerrar}>
+        <Dialogo
+          sobretitulo={descripcion}
+          titulo={etiqueta}
+          descripcion="Cuéntanos qué debemos revisar. Tu reporte ayuda a mantener una comunidad segura."
+          icono={<IconoBandera tamano={18} />}
+          onCerrar={cerrar}
+        >
           <FormularioReporte
             tipo={tipo}
             idContenido={idContenido}

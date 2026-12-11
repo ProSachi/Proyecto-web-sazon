@@ -443,6 +443,10 @@ const zonaReportes = {
   },
 
   async enviarReporte({ tipo, idContenido, idReceta, motivo, descripcion }) {
+    if (!tipo?.trim() || !motivo?.trim() || !descripcion?.trim()) {
+      throw new Error('Completa el tipo de contenido, el motivo y la descripción.')
+    }
+
     const reporte = {
       tipo,
       idContenido,
