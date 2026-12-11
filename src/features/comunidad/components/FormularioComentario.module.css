@@ -121,6 +121,85 @@
   color: var(--color-text-muted);
 }
 
+.cargaImagen {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  background: var(--color-bg-main);
+  border-radius: var(--radius-md);
+}
+
+.encabezadoCarga {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.encabezadoCarga h3 {
+  font-size: var(--text-base);
+}
+
+.encabezadoCarga span {
+  color: var(--color-primary-light);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.botonExaminar {
+  padding: var(--space-sm) var(--space-md);
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-primary-light);
+  border-radius: var(--radius-sm);
+}
+
+.botonExaminar:disabled,
+.botonQuitar:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.vistaPrevia {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  min-width: 0;
+}
+
+.vistaPrevia img {
+  width: 5rem;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.detalleArchivo {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-xs);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.nombreArchivo {
+  overflow: hidden;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.botonQuitar {
+  width: 2rem;
+  height: 2rem;
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-full);
+  font-size: var(--text-lg);
+}
+
 .alertaError,
 .alertaExito {
   padding: var(--space-sm) var(--space-md);
@@ -176,6 +255,12 @@
     align-items: center;
   }
 
+  .encabezadoCarga {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    width: 100%;
+  }
+
   .pieFormulario {
     grid-template-columns: 1fr auto;
     align-items: center;
@@ -206,4 +291,13 @@
 
 :global([data-theme='dark']) .botonPublicar:hover:not(:disabled) {
   background: var(--color-support-yellow);
+}
+
+:global([data-theme='dark']) .encabezadoCarga span,
+:global([data-theme='dark']) .botonExaminar {
+  color: var(--color-accent);
+}
+
+:global([data-theme='dark']) .botonExaminar {
+  border-color: var(--color-accent);
 }

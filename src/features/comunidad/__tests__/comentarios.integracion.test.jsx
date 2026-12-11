@@ -7,6 +7,7 @@ import { TOKEN_KEY, USER_KEY } from '@/core/api/axiosClient'
 import { AuthProvider } from '@/core/context/AuthContext'
 import ComunidadRutas from '@/features/comunidad/routes/ComunidadRutas'
 import { reiniciarComentariosLocales } from '@/features/comunidad/services/comunidadService'
+import { validarImagen } from '@/features/comunidad/utils/validarImagen'
 
 vi.mock('@/features/comunidad/components/hero/Modelos3D', () => ({ default: () => null }))
 
@@ -22,7 +23,11 @@ function renderizarComentarios() {
   )
 }
 
+const crearArchivo = (nombre, tipo, bytes = 1024) => new File([new Uint8Array(bytes)], nombre, { type: tipo })
+
 beforeEach(() => {
+  URL.createObjectURL = vi.fn(() => 'blob:vista-previa')
+  URL.revokeObjectURL = vi.fn()
   localStorage.setItem(TOKEN_KEY, 'demo-token')
   localStorage.setItem(USER_KEY, JSON.stringify({ name: 'Invitado Sazón', role: 'viewer' }))
   reiniciarComentariosLocales()
@@ -75,5 +80,45 @@ describe('HU 6.2.2 · formulario controlado de comentarios', () => {
 
     expect((await screen.findByRole('alert')).textContent).toBe('La sesión expiró')
     expect(screen.getByRole('textbox').value).toBe('Muy rica')
+  })
+})
+
+describe('HU 6.2.3 · validación de imágenes', () => {
+  it('validarImagen acepta JPG, PNG y WebP de hasta 5 MB', () => {
+    expect(validarImagen(crearArchivo('plato.png', 'image/png'))).toEqual({ esValida: true, error: '' })
+    expect(validarImagen(crearArchivo('plato.gif', 'image/gif')).error).toBe('El formato debe ser JPG, PNG o WebP.')
+    expect(validarImagen(crearArchivo('plato.jpg', 'image/jpeg', 6 * 1024 * 1024)).error).toBe(
+      'La imagen debe pesar máximo 5 MB.',
+    )
+    expect(validarImagen(null).esValida).toBe(false)
+  })
+
+  it('rechaza un formato no permitido sin mostrar vista previa', async () => {
+    const usuario = userEvent.setup({ applyAccept: false })
+    const { container } = renderizarComentarios()
+    await screen.findByRole('list', { name: 'Comentarios de la comunidad' })
+
+    await usuario.upload(container.querySelector('input[type="file"]'), crearArchivo('plato.gif', 'image/gif'))
+
+    expect(screen.getByRole('alert').textContent).toBe('El formato debe ser JPG, PNG o WebP.')
+    expect(screen.queryByAltText('Vista previa del plato')).toBeNull()
+  })
+
+  it('publica el comentario con la foto y la muestra en la tarjeta', async () => {
+    const usuario = userEvent.setup()
+    const { container } = renderizarComentarios()
+    await screen.findByRole('list', { name: 'Comentarios de la comunidad' })
+
+    await usuario.upload(container.querySelector('input[type="file"]'), crearArchivo('plato.png', 'image/png'))
+    expect(screen.getByAltText('Vista previa del plato')).toBeTruthy()
+    expect(screen.getByText('plato.png')).toBeTruthy()
+
+    await usuario.type(screen.getByRole('textbox'), 'Con foto de mi plato')
+    await usuario.click(screen.getByRole('button', { name: 'Publicar Valoración' }))
+
+    expect(await screen.findByRole('status')).toBeTruthy()
+    expect(screen.queryByAltText('Vista previa del plato')).toBeNull()
+    const foto = screen.getByAltText('Plato de Invitado Sazón')
+    expect(foto.getAttribute('src')).toMatch(/^data:image\/png;base64,/)
   })
 })
