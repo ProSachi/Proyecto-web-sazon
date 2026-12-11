@@ -165,3 +165,69 @@ describe('Detalle de receta · voto único con la reseña', () => {
     expect(within(lista).getAllByRole('article')).toHaveLength(3)
   })
 })
+
+describe('Eliminar mi comentario', () => {
+  const publicar = async (usuario, estrellas, texto) => {
+    await usuario.click(screen.getByRole('radio', { name: new RegExp(`^${estrellas} de 5 estrellas`) }))
+    await usuario.type(screen.getByRole('textbox'), texto)
+    await usuario.click(screen.getByRole('button', { name: 'Publicar Valoración' }))
+    await screen.findByText(texto)
+  }
+
+  const nombreBoton = 'Eliminar mi comentario en Pasta Penne Doria con Rodajas Ranchera Zenú'
+
+  it('solo muestra la opción de eliminar en los comentarios propios', async () => {
+    const usuario = userEvent.setup()
+    renderizarComentarios()
+    const lista = await screen.findByRole('list', { name: 'Comentarios de la comunidad' })
+    expect(within(lista).queryByRole('button', { name: nombreBoton })).toBeNull()
+
+    await publicar(usuario, 4, 'Muy rica con queso')
+
+    expect(within(lista).getAllByRole('button', { name: nombreBoton })).toHaveLength(1)
+  })
+
+  it('pide confirmación, elimina el comentario y quita su voto del promedio', async () => {
+    const usuario = userEvent.setup()
+    renderizarComentarios()
+    await screen.findByLabelText('Promedio 4.6 de 5 estrellas')
+    await publicar(usuario, 1, 'Me quedó salada')
+    await screen.findByText('4.1 · 8 valoraciones')
+
+    await usuario.click(screen.getByRole('button', { name: nombreBoton }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Eliminar comentario' })
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Cancelar' }))
+    expect(screen.getByText('Me quedó salada')).toBeTruthy()
+
+    await usuario.click(screen.getByRole('button', { name: nombreBoton }))
+    await usuario.click(
+      within(await screen.findByRole('dialog', { name: 'Eliminar comentario' })).getByRole('button', {
+        name: 'Eliminar',
+      }),
+    )
+
+    expect(await screen.findByLabelText('Promedio 4.6 de 5 estrellas')).toBeTruthy()
+    expect(screen.queryByText('Me quedó salada')).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('al borrar el último comentario vuelve a contar el voto del anterior', async () => {
+    const usuario = userEvent.setup()
+    renderizarComentarios()
+    await screen.findByLabelText('Promedio 4.6 de 5 estrellas')
+    await publicar(usuario, 1, 'Primera vez')
+    await publicar(usuario, 5, 'Segunda vez')
+    await screen.findByText('4.6 · 8 valoraciones')
+
+    const segunda = screen.getByText('Segunda vez').closest('article')
+    await usuario.click(within(segunda).getByRole('button', { name: nombreBoton }))
+    await usuario.click(
+      within(await screen.findByRole('dialog', { name: 'Eliminar comentario' })).getByRole('button', {
+        name: 'Eliminar',
+      }),
+    )
+
+    expect(await screen.findByText('4.1 · 8 valoraciones')).toBeTruthy()
+    expect(screen.getByText('Primera vez')).toBeTruthy()
+  })
+})
