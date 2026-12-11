@@ -8,7 +8,7 @@ import { useFiltroComentarios } from '@/features/comunidad/hooks/useFiltroComent
 import styles from './PaginaComunidad.module.css'
 
 function ComentariosPage() {
-  const { comentarios, isLoading, error } = useComentarios()
+  const { comentarios, isLoading, error, eliminarComentario, idUsuarioActual } = useComentarios()
   const { filtros, cambiarFiltro, visibles, total, conFoto } = useFiltroComentarios(comentarios)
   const totalConFoto = comentarios.filter((comentario) => comentario.imagen ?? comentario.imagenUrl).length
 
@@ -36,6 +36,8 @@ function ComentariosPage() {
           error={error}
           empty={!isLoading && !error && visibles.length === 0}
           conReceta
+          idUsuarioActual={idUsuarioActual}
+          onEliminar={eliminarComentario}
         />
       </section>
     </section>

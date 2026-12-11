@@ -72,6 +72,13 @@
   color: var(--color-sidebar-text);
 }
 
+.titulo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
 .nombre {
   font-size: var(--text-lg);
 }
@@ -89,18 +96,55 @@
   list-style: none;
 }
 
-.recetas a {
-  display: inline-block;
-  padding: 0.25rem 0.625rem;
+.chip {
+  display: inline-flex;
+  align-items: center;
   border: 1px solid var(--color-bg-secondary);
   border-radius: var(--radius-full);
+}
+
+.chip a {
+  display: inline-block;
+  padding: 0.25rem 0.625rem;
   font-size: var(--text-xs);
   font-weight: 600;
+}
+
+.chip:has(.quitar) a {
+  padding-right: 0.25rem;
+}
+
+.quitar {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 0.125rem;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.quitar:hover,
+.quitar:focus-visible {
+  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+  color: var(--color-danger);
+}
+
+.quitar:focus-visible {
+  outline: 2px solid var(--color-danger);
+  outline-offset: 1px;
 }
 
 :global([data-theme='dark']) .contador {
   background: var(--color-accent);
   color: var(--color-bg-main);
+}
+
+:global([data-theme='dark']) .quitar {
+  color: var(--color-text);
 }
 
 :global([data-theme='dark']) .recetas a {

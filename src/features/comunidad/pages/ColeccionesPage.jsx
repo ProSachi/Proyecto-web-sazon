@@ -8,7 +8,7 @@ import { useColecciones } from '@/features/comunidad/hooks/useColecciones'
 import styles from './PaginaComunidad.module.css'
 
 function ColeccionesPage() {
-  const { colecciones, cargando, error, vacio } = useColecciones()
+  const { colecciones, cargando, error, vacio, aviso, errorAccion, eliminarColeccion, quitarReceta } = useColecciones()
   const totalRecetas = colecciones.reduce((suma, coleccion) => suma + coleccion.recetas.length, 0)
 
   return (
@@ -23,6 +23,14 @@ function ColeccionesPage() {
 
       <section className={styles.seccion} aria-labelledby="colecciones-titulo">
         <SeccionTitulo id="colecciones-titulo" sobretitulo="Tu recetario" titulo="Colecciones guardadas" />
+        <p className={styles.aviso} role="status">
+          {aviso}
+        </p>
+        {errorAccion && (
+          <p className={styles.avisoError} role="alert">
+            {errorAccion}
+          </p>
+        )}
         {cargando && <EstadoVista tipo="cargando" mensaje="Cargando tus colecciones…" />}
         {error && <EstadoVista tipo="error" mensaje={error} />}
         {vacio && (
@@ -37,7 +45,7 @@ function ColeccionesPage() {
           <ul className={styles.rejilla} aria-label="Mis colecciones">
             {colecciones.map((coleccion) => (
               <li key={coleccion.id}>
-                <TarjetaColeccion coleccion={coleccion} />
+                <TarjetaColeccion coleccion={coleccion} onEliminar={eliminarColeccion} onQuitarReceta={quitarReceta} />
               </li>
             ))}
           </ul>

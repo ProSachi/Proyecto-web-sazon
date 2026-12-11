@@ -1,7 +1,7 @@
 import ComentarioCard from './ComentarioCard'
 import styles from './ListaComentarios.module.css'
 
-function ListaComentarios({ comentarios, isLoading, error, empty, conReceta = false }) {
+function ListaComentarios({ comentarios, isLoading, error, empty, conReceta = false, idUsuarioActual, onEliminar }) {
   if (isLoading) {
     return (
       <p className={styles.estado} role="status">
@@ -26,7 +26,13 @@ function ListaComentarios({ comentarios, isLoading, error, empty, conReceta = fa
     <ul className={styles.listaComentarios} aria-label="Comentarios de la comunidad">
       {comentarios.map((comentario) => (
         <li className={styles.itemComentario} key={comentario.id}>
-          <ComentarioCard comentario={comentario} conReceta={conReceta} />
+          <ComentarioCard
+            comentario={comentario}
+            conReceta={conReceta}
+            onEliminar={
+              onEliminar && idUsuarioActual && comentario.idUsuario === idUsuarioActual ? onEliminar : undefined
+            }
+          />
         </li>
       ))}
     </ul>
