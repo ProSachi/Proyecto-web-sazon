@@ -6,12 +6,13 @@ function ComentarioCard({ comentario = {} }) {
   const autor = comentario.autor ?? 'Usuario'
   const texto = comentario.texto ?? comentario.comentario ?? ''
   const calificacion = Number(
-    comentario.calificacion ?? comentario.estrellas ?? comentario.rating ?? 0,
+    comentario.calificacion ?? comentario.puntuacion ?? comentario.estrellas ?? comentario.rating ?? 0,
   )
   const estrellasActivas = Number.isFinite(calificacion)
     ? Math.max(0, Math.min(5, Math.round(calificacion)))
     : 0
   const fecha = comentario.fecha ?? comentario.createdAt
+  const foto = comentario.imagenUrl ?? comentario.imagen
   const fechaDate = fecha ? new Date(fecha) : null
   const fechaFormateada =
     fechaDate && !Number.isNaN(fechaDate.getTime())
@@ -41,6 +42,11 @@ function ComentarioCard({ comentario = {} }) {
         {fechaFormateada}
       </time>
       <p className={styles.texto}>{texto}</p>
+      {foto && (
+        <figure className={styles.figura}>
+          <img src={foto} alt={`Plato de ${autor}`} loading="lazy" />
+        </figure>
+      )}
     </article>
   )
 }

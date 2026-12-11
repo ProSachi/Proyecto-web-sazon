@@ -1,0 +1,124 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { TOKEN_KEY, USER_KEY } from '@/core/api/axiosClient'
+import { AuthProvider } from '@/core/context/AuthContext'
+import ComunidadRutas from '@/features/comunidad/routes/ComunidadRutas'
+import { reiniciarComentariosLocales } from '@/features/comunidad/services/comunidadService'
+import { validarImagen } from '@/features/comunidad/utils/validarImagen'
+
+vi.mock('@/features/comunidad/components/hero/Modelos3D', () => ({ default: () => null }))
+
+function renderizarComentarios() {
+  return render(
+    <AuthProvider>
+      <MemoryRouter initialEntries={['/comunidad/comentarios']}>
+        <Routes>
+          <Route path="/comunidad/*" element={<ComunidadRutas />} />
+        </Routes>
+      </MemoryRouter>
+    </AuthProvider>,
+  )
+}
+
+const crearArchivo = (nombre, tipo, bytes = 1024) => new File([new Uint8Array(bytes)], nombre, { type: tipo })
+
+beforeEach(() => {
+  URL.createObjectURL = vi.fn(() => 'blob:vista-previa')
+  URL.revokeObjectURL = vi.fn()
+  localStorage.setItem(TOKEN_KEY, 'demo-token')
+  localStorage.setItem(USER_KEY, JSON.stringify({ name: 'Invitado Sazón', role: 'viewer' }))
+  reiniciarComentariosLocales()
+})
+
+afterEach(() => {
+  cleanup()
+  localStorage.clear()
+  vi.restoreAllMocks()
+})
+
+describe('HU 6.2.2 · formulario controlado de comentarios', () => {
+  it('no publica sin texto y avisa con role="alert"', async () => {
+    const usuario = userEvent.setup()
+    renderizarComentarios()
+
+    await usuario.click(await screen.findByRole('button', { name: 'Publicar Valoración' }))
+
+    expect(screen.getByRole('alert').textContent).toBe('Escribe tu opinión antes de publicar.')
+  })
+
+  it('publica el comentario con su puntuación y lo muestra primero en la lista', async () => {
+    const usuario = userEvent.setup()
+    renderizarComentarios()
+    await screen.findByRole('list', { name: 'Comentarios de la comunidad' })
+
+    await usuario.click(screen.getByRole('radio', { name: /^4 de 5 estrellas/ }))
+    await usuario.type(screen.getByRole('textbox'), 'Le agregué maíz tierno y quedó perfecta')
+    expect(screen.getByText('39 / 400')).toBeTruthy()
+
+    await usuario.click(screen.getByRole('button', { name: 'Publicar Valoración' }))
+
+    expect((await screen.findByRole('status')).textContent).toMatch(/Tu comentario fue publicado/)
+    expect(screen.getByRole('textbox').value).toBe('')
+
+    const [primero] = within(screen.getByRole('list', { name: 'Comentarios de la comunidad' })).getAllByRole('article')
+    expect(within(primero).getByText('Invitado Sazón')).toBeTruthy()
+    expect(within(primero).getByText('Le agregué maíz tierno y quedó perfecta')).toBeTruthy()
+    expect(within(primero).getByLabelText('4 de 5 estrellas')).toBeTruthy()
+  })
+
+  it('si no hay sesión, muestra el error y conserva lo escrito', async () => {
+    const usuario = userEvent.setup()
+    renderizarComentarios()
+    await screen.findByRole('list', { name: 'Comentarios de la comunidad' })
+    localStorage.removeItem(TOKEN_KEY)
+
+    await usuario.type(screen.getByRole('textbox'), 'Muy rica')
+    await usuario.click(screen.getByRole('button', { name: 'Publicar Valoración' }))
+
+    expect((await screen.findByRole('alert')).textContent).toBe('La sesión expiró')
+    expect(screen.getByRole('textbox').value).toBe('Muy rica')
+  })
+})
+
+describe('HU 6.2.3 · validación de imágenes', () => {
+  it('validarImagen acepta JPG, PNG y WebP de hasta 5 MB', () => {
+    expect(validarImagen(crearArchivo('plato.png', 'image/png'))).toEqual({ esValida: true, error: '' })
+    expect(validarImagen(crearArchivo('plato.gif', 'image/gif')).error).toBe('El formato debe ser JPG, PNG o WebP.')
+    expect(validarImagen(crearArchivo('plato.jpg', 'image/jpeg', 6 * 1024 * 1024)).error).toBe(
+      'La imagen debe pesar máximo 5 MB.',
+    )
+    expect(validarImagen(null).esValida).toBe(false)
+  })
+
+  it('rechaza un formato no permitido sin mostrar vista previa', async () => {
+    const usuario = userEvent.setup({ applyAccept: false })
+    const { container } = renderizarComentarios()
+    await screen.findByRole('list', { name: 'Comentarios de la comunidad' })
+
+    await usuario.upload(container.querySelector('input[type="file"]'), crearArchivo('plato.gif', 'image/gif'))
+
+    expect(screen.getByRole('alert').textContent).toBe('El formato debe ser JPG, PNG o WebP.')
+    expect(screen.queryByAltText('Vista previa del plato')).toBeNull()
+  })
+
+  it('publica el comentario con la foto y la muestra en la tarjeta', async () => {
+    const usuario = userEvent.setup()
+    const { container } = renderizarComentarios()
+    await screen.findByRole('list', { name: 'Comentarios de la comunidad' })
+
+    await usuario.upload(container.querySelector('input[type="file"]'), crearArchivo('plato.png', 'image/png'))
+    expect(screen.getByAltText('Vista previa del plato')).toBeTruthy()
+    expect(screen.getByText('plato.png')).toBeTruthy()
+
+    await usuario.type(screen.getByRole('textbox'), 'Con foto de mi plato')
+    await usuario.click(screen.getByRole('button', { name: 'Publicar Valoración' }))
+
+    expect(await screen.findByRole('status')).toBeTruthy()
+    expect(screen.queryByAltText('Vista previa del plato')).toBeNull()
+    const foto = screen.getByAltText('Plato de Invitado Sazón')
+    expect(foto.getAttribute('src')).toMatch(/^data:image\/png;base64,/)
+  })
+})
