@@ -65,11 +65,39 @@ describe('Navegación de Comunidad por pestañas', () => {
     expect(pestanaActiva().textContent).toBe('Comentarios')
   })
 
-  it('Favoritos sigue activa en el detalle de receta y en el perfil, con el contador', async () => {
-    await comunidadService.alternarFavorito('1')
-    renderizarEn('/comunidad/favoritos/recetas/1')
+  it('el detalle de receta muestra el contador de favoritos en la pestaña sin marcar ninguna', async () => {
+    await comunidadService.alternarFavorito('128')
+    renderizarEn('/comunidad/recetas/128')
 
     expect(await within(pestanas()).findByLabelText('1 en favoritos')).toBeTruthy()
-    expect(pestanaActiva().textContent).toMatch(/^Favoritos/)
+    expect(within(pestanas()).queryByRole('link', { current: 'page' })).toBeNull()
+  })
+
+  it('Calificaciones ordena las recetas por promedio y enlaza a su detalle', async () => {
+    const usuario = userEvent.setup()
+    renderizarEn('/comunidad/calificaciones')
+
+    const ranking = await screen.findByRole('list', { name: 'Recetas mejor valoradas' })
+    const nombres = within(ranking)
+      .getAllByRole('listitem')
+      .map((fila) => within(fila).getAllByRole('link')[0].textContent)
+    expect(nombres).toHaveLength(6)
+    expect(nombres[0]).toBe('Brownies de chocolate')
+    expect(nombres.at(-1)).toBe('Ensalada fresca de atún')
+
+    await usuario.click(within(ranking).getByRole('link', { name: 'Calificar Lasaña casera de pollo' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Lasaña casera de pollo' })).toBeTruthy()
+  })
+
+  it('Comentarios muestra los comentarios de todas las recetas con enlace a cada una', async () => {
+    const usuario = userEvent.setup()
+    renderizarEn('/comunidad/comentarios')
+
+    const lista = await screen.findByRole('list', { name: 'Comentarios de la comunidad' })
+    expect(within(lista).getAllByRole('article')).toHaveLength(6)
+    expect(screen.queryByRole('button', { name: 'Publicar Valoración' })).toBeNull()
+
+    await usuario.click(within(lista).getByRole('link', { name: 'Arepas de choclo rellenas' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Arepas de choclo rellenas' })).toBeTruthy()
   })
 })

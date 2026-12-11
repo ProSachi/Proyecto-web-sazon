@@ -14,7 +14,7 @@ vi.mock('@/features/comunidad/components/hero/Modelos3D', () => ({ default: () =
 function renderizarComentarios() {
   return render(
     <AuthProvider>
-      <MemoryRouter initialEntries={['/comunidad/comentarios']}>
+      <MemoryRouter initialEntries={['/comunidad/recetas/128']}>
         <Routes>
           <Route path="/comunidad/*" element={<ComunidadRutas />} />
         </Routes>
@@ -120,5 +120,28 @@ describe('HU 6.2.3 · validación de imágenes', () => {
     expect(screen.queryByAltText('Vista previa del plato')).toBeNull()
     const foto = screen.getByAltText('Plato de Invitado Sazón')
     expect(foto.getAttribute('src')).toMatch(/^data:image\/png;base64,/)
+  })
+})
+
+describe('Detalle de receta · calificaciones y comentarios juntos', () => {
+  it('muestra el promedio de la receta y suma la nueva calificación', async () => {
+    const usuario = userEvent.setup()
+    renderizarComentarios()
+
+    expect(await screen.findByLabelText('Promedio 4.6 de 5 estrellas')).toBeTruthy()
+
+    const calificador = screen.getByRole('region', { name: 'Calificar receta' })
+    await usuario.click(within(calificador).getByRole('button', { name: '1 estrella' }))
+    await usuario.click(within(calificador).getByRole('button', { name: 'Enviar calificación' }))
+
+    expect(await screen.findByText('Calificación procesada correctamente.')).toBeTruthy()
+    expect(await screen.findByLabelText('Promedio 4.1 de 5 estrellas')).toBeTruthy()
+  })
+
+  it('solo lista los comentarios de esa receta', async () => {
+    renderizarComentarios()
+
+    const lista = await screen.findByRole('list', { name: 'Comentarios de la comunidad' })
+    expect(within(lista).getAllByRole('article')).toHaveLength(3)
   })
 })

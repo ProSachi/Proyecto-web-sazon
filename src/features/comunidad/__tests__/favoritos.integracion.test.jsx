@@ -47,14 +47,14 @@ describe('HU 6.3.3 · servicio de favoritos', () => {
 
   it('falla sin sesión para que la vista pueda revertir', async () => {
     localStorage.removeItem(TOKEN_KEY)
-    await expect(comunidadService.alternarFavorito('1')).rejects.toThrow('La sesión expiró')
+    await expect(comunidadService.alternarFavorito('128')).rejects.toThrow('La sesión expiró')
   })
 })
 
 describe('HU 6.3.3 · favoritos entre vistas con React Router', () => {
-  it('lo guardado en /comunidad/favoritos/recetas/:id aparece en /comunidad/favoritos/perfil sin recargar', async () => {
+  it('lo guardado en /comunidad/recetas/:id aparece en /comunidad/favoritos/perfil sin recargar', async () => {
     const usuario = userEvent.setup()
-    renderizarEn('/comunidad/favoritos/recetas/1')
+    renderizarEn('/comunidad/recetas/128')
 
     await usuario.click(await screen.findByRole('button', { name: 'Guardar en favoritos' }))
     expect(await screen.findByRole('button', { name: 'Quitar de favoritos' })).toBeTruthy()
@@ -67,7 +67,7 @@ describe('HU 6.3.3 · favoritos entre vistas con React Router', () => {
   })
 
   it('lo quitado en el perfil se refleja al volver a la receta', async () => {
-    await comunidadService.alternarFavorito('1')
+    await comunidadService.alternarFavorito('128')
     const usuario = userEvent.setup()
     renderizarEn('/comunidad/favoritos/perfil')
 
@@ -88,7 +88,7 @@ describe('HU 6.3.3 · favoritos entre vistas con React Router', () => {
   it('si el servicio falla, revierte, avisa con role="alert" y el perfil no cambia', async () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
     const usuario = userEvent.setup()
-    renderizarEn('/comunidad/favoritos/recetas/1')
+    renderizarEn('/comunidad/recetas/128')
 
     await usuario.click(await screen.findByRole('button', { name: 'Guardar en favoritos' }))
 
@@ -100,7 +100,7 @@ describe('HU 6.3.3 · favoritos entre vistas con React Router', () => {
   })
 
   it('una receta inexistente muestra un estado vacío con enlace de regreso', async () => {
-    renderizarEn('/comunidad/favoritos/recetas/999')
+    renderizarEn('/comunidad/recetas/999')
 
     expect(await screen.findByText('No encontramos esta receta')).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Volver a las recetas' })).toBeTruthy()
