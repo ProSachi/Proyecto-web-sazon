@@ -1,8 +1,14 @@
 import { Outlet } from 'react-router-dom'
 import { useAuth } from '@/core/context/useAuth'
-import MigaComunidad from '@/features/comunidad/components/MigaComunidad'
+import NavComunidad from '@/features/comunidad/components/NavComunidad'
 import { FavoritosProvider } from '@/features/comunidad/context/FavoritosProvider'
+import { useFavoritos } from '@/features/comunidad/hooks/useFavoritos'
 import styles from './ComunidadLayout.module.css'
+
+function NavConContador() {
+  const { total } = useFavoritos()
+  return <NavComunidad contadores={{ favoritos: total }} />
+}
 
 function ComunidadLayout() {
   const { user } = useAuth()
@@ -10,8 +16,8 @@ function ComunidadLayout() {
 
   return (
     <FavoritosProvider idUsuario={idUsuario}>
-      <MigaComunidad />
       <div className={styles.modulo}>
+        <NavConContador />
         <Outlet />
       </div>
     </FavoritosProvider>
