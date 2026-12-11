@@ -1,0 +1,71 @@
+.fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--space-md);
+  background: rgb(15 23 16 / 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.comunidad-dialogo {
+  display: grid;
+  width: min(100%, 30rem);
+  max-height: calc(100dvh - 2rem);
+  gap: var(--space-md);
+  overflow-y: auto;
+  padding: var(--space-lg);
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text);
+}
+
+.cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.sobretitulo {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary-light);
+}
+
+.titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--text-xl);
+  line-height: 1.2;
+}
+
+.cerrar {
+  display: grid;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid var(--color-bg-secondary);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-main);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+:global([data-theme='dark']) .sobretitulo {
+  color: var(--color-accent);
+}
+
+.descripcion {
+  margin-bottom: var(--space-md);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}

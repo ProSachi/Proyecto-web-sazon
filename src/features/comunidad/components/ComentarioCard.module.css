@@ -1,0 +1,80 @@
+.comunidad-comentario-card {
+  composes: inclinable from './Inclinacion3D.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  height: 100%;
+  padding: var(--space-md);
+  border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.cabecera {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.avatar {
+  display: grid;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--color-sidebar-text);
+}
+
+.identidad {
+  flex: 1;
+  min-width: 0;
+}
+
+.autor {
+  font-size: var(--text-base);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.receta {
+  font-weight: 700;
+}
+
+.estrellas {
+  letter-spacing: 0.08em;
+  color: var(--color-primary);
+}
+
+.texto {
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .comunidad-comentario-card {
+    padding: var(--space-lg);
+  }
+}
+
+:global([data-theme='dark']) .avatar {
+  background: var(--color-accent);
+  color: var(--color-bg-main);
+}
+
+:global([data-theme='dark']) .estrellas {
+  color: var(--color-support-yellow);
+}
+
+:global([data-theme='dark']) .receta {
+  color: var(--color-accent);
+}

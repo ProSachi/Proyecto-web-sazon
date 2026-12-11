@@ -1,0 +1,77 @@
+.comunidad-relleno {
+  display: flex;
+  min-height: 12rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  border: 2px dashed color-mix(in srgb, var(--color-primary-light) 35%, transparent);
+  border-radius: 1.5rem;
+  background: color-mix(in srgb, var(--color-primary-light) 5%, transparent);
+  text-align: center;
+}
+
+.icono {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-primary-light) 14%, transparent);
+  color: var(--color-primary-light);
+}
+
+.texto {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 26rem;
+}
+
+.titulo {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.mensaje {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.accion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-light);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-sidebar-text);
+}
+
+.accion:hover {
+  background: var(--color-primary);
+  color: var(--color-sidebar-text);
+}
+
+.comunidad-relleno[data-huecos='1'] .texto {
+  max-width: 16rem;
+}
+
+:global([data-theme='dark']) .comunidad-relleno {
+  border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 5%, transparent);
+}
+
+:global([data-theme='dark']) .icono {
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-accent);
+}
+
+:global([data-theme='dark']) .accion {
+  background: var(--color-accent);
+  color: var(--color-bg-main);
+}

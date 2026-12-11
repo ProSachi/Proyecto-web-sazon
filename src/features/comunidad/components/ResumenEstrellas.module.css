@@ -1,0 +1,106 @@
+.comunidad-estrellas-resumen {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: var(--space-xl);
+  padding: var(--space-lg);
+  background-color: var(--color-bg-main);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-bg-secondary);
+}
+
+.promedio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+
+.promedio strong {
+  font-size: 3rem;
+  color: var(--color-primary);
+  line-height: 1;
+}
+
+.estrellas {
+  color: var(--color-support-yellow);
+  font-size: var(--text-2xl);
+  letter-spacing: 3px;
+}
+
+.promedio span {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.distribucion {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 2.8rem 1fr 1.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.barra {
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-header-border);
+  appearance: none;
+}
+
+.barra::-webkit-meter-bar {
+  height: 10px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-header-border);
+}
+
+.barra::-webkit-meter-optimum-value,
+.barra::-webkit-meter-suboptimum-value,
+.barra::-webkit-meter-even-less-good-value {
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+}
+
+.barra::-moz-meter-bar {
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+}
+
+.estado {
+  grid-template-columns: 1fr;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 600px) {
+  .comunidad-estrellas-resumen {
+    grid-template-columns: 1fr;
+    gap: var(--space-lg);
+  }
+}
+
+:global([data-theme='dark']) .promedio strong {
+  color: var(--color-accent);
+}
+
+:global([data-theme='dark']) .barra::-webkit-meter-optimum-value,
+:global([data-theme='dark']) .barra::-webkit-meter-suboptimum-value,
+:global([data-theme='dark']) .barra::-webkit-meter-even-less-good-value {
+  background: var(--color-accent);
+}
+
+:global([data-theme='dark']) .barra::-moz-meter-bar {
+  background: var(--color-accent);
+}
