@@ -40,6 +40,12 @@
   overflow-wrap: anywhere;
 }
 
+.receta {
+  width: fit-content;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
 .figura {
   overflow: hidden;
   border-radius: var(--radius-md);
@@ -60,4 +66,8 @@
 
 :global([data-theme='dark']) .estrellas {
   color: var(--color-support-yellow);
+}
+
+:global([data-theme='dark']) .receta {
+  color: var(--color-accent);
 }
