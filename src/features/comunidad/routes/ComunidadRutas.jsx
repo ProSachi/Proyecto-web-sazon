@@ -1,24 +1,25 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
-import CalificacionesPage from '@/features/comunidad/pages/CalificacionesPage'
+import { SECCION_INICIAL } from '@/features/comunidad/data/seccionesComunidad'
+import ColeccionesPage from '@/features/comunidad/pages/ColeccionesPage'
 import ComentariosPage from '@/features/comunidad/pages/ComentariosPage'
 import ComunidadLayout from '@/features/comunidad/pages/ComunidadLayout'
 import FavoritosPage from '@/features/comunidad/pages/FavoritosPage'
-import PerfilComunidadPage from '@/features/comunidad/pages/PerfilComunidadPage'
+import ModeracionPage from '@/features/comunidad/pages/ModeracionPage'
 import RecetaComunidadPage from '@/features/comunidad/pages/RecetaComunidadPage'
+import ValoracionesPage from '@/features/comunidad/pages/ValoracionesPage'
 
 function ComunidadRutas() {
   return (
     <Routes>
       <Route element={<ComunidadLayout />}>
-        <Route index element={<Navigate to="favoritos" replace />} />
-        <Route path="favoritos">
-          <Route index element={<FavoritosPage />} />
-          <Route path="perfil" element={<PerfilComunidadPage />} />
-        </Route>
-        <Route path="recetas/:idReceta" element={<RecetaComunidadPage />} />
-        <Route path="calificaciones" element={<CalificacionesPage />} />
+        <Route index element={<Navigate to={SECCION_INICIAL} replace />} />
+        <Route path="valoraciones" element={<ValoracionesPage />} />
         <Route path="comentarios" element={<ComentariosPage />} />
-        <Route path="*" element={<Navigate to="favoritos" replace />} />
+        <Route path="colecciones" element={<ColeccionesPage />} />
+        <Route path="favoritos" element={<FavoritosPage />} />
+        <Route path="moderacion" element={<ModeracionPage />} />
+        <Route path="recetas/:idReceta" element={<RecetaComunidadPage />} />
+        <Route path="*" element={<Navigate to={SECCION_INICIAL} replace />} />
       </Route>
     </Routes>
   )

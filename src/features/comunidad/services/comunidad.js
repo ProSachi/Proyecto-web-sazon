@@ -1,6 +1,7 @@
 export const RECETAS_COMUNIDAD = [
   {
     id: 128,
+    imagen: 'https://www.themealdb.com/images/media/meals/qtqvys1468573168.jpg',
     nombre: 'Pasta Penne Doria con Rodajas Ranchera Zenú',
     marca: 'Doria',
     categoria: 'Almuerzo',
@@ -11,6 +12,7 @@ export const RECETAS_COMUNIDAD = [
   },
   {
     id: 129,
+    imagen: 'https://www.themealdb.com/images/media/meals/3hcy191764376285.jpg',
     nombre: 'Arepas de choclo rellenas',
     marca: 'Noel',
     categoria: 'Desayuno',
@@ -20,6 +22,7 @@ export const RECETAS_COMUNIDAD = [
   },
   {
     id: 130,
+    imagen: 'https://www.themealdb.com/images/media/meals/wtsvxx1511296896.jpg',
     nombre: 'Lasaña casera de pollo',
     marca: 'Doria',
     categoria: 'Almuerzo',
@@ -29,6 +32,7 @@ export const RECETAS_COMUNIDAD = [
   },
   {
     id: 131,
+    imagen: 'https://www.themealdb.com/images/media/meals/yypwwq1511304979.jpg',
     nombre: 'Ensalada fresca de atún',
     marca: 'Zenú',
     categoria: 'Cena ligera',
@@ -38,6 +42,7 @@ export const RECETAS_COMUNIDAD = [
   },
   {
     id: 132,
+    imagen: 'https://www.themealdb.com/images/media/meals/yypvst1511386427.jpg',
     nombre: 'Brownies de chocolate',
     marca: 'Chocolisto',
     categoria: 'Postre',
@@ -47,6 +52,7 @@ export const RECETAS_COMUNIDAD = [
   },
   {
     id: 133,
+    imagen: 'https://www.themealdb.com/images/media/meals/sqpqtp1515365614.jpg',
     nombre: 'Sopa de lentejas',
     marca: 'Sello Rojo',
     categoria: 'Almuerzo',
@@ -92,6 +98,7 @@ export const RESENAS_COMUNIDAD = [
   {
     id: 1,
     idReceta: 128,
+    imagen: 'https://www.themealdb.com/images/media/meals/ustsqw1468250014.jpg',
     idUsuario: 1,
     calificacion: 5,
     sabor: 5,
@@ -124,6 +131,7 @@ export const RESENAS_COMUNIDAD = [
   {
     id: 3,
     idReceta: 128,
+    imagen: 'https://www.themealdb.com/images/media/meals/qtqvys1468573168.jpg',
     idUsuario: 4,
     calificacion: 4,
     sabor: 5,
@@ -140,6 +148,7 @@ export const RESENAS_COMUNIDAD = [
   {
     id: 4,
     idReceta: 130,
+    imagen: 'https://www.themealdb.com/images/media/meals/wtsvxx1511296896.jpg',
     idUsuario: 3,
     calificacion: 5,
     fecha: 'Hace 3 d',
@@ -162,5 +171,49 @@ export const RESENAS_COMUNIDAD = [
     calificacion: 3,
     fecha: 'Hace 1 sem',
     comentario: 'Rica y rápida, aunque le faltó un toque de sal. La próxima vez le agrego cebolla morada.',
+  },
+]
+
+export const COLECCIONES_COMUNIDAD = [
+  {
+    id: 1,
+    idUsuario: 'Invitado Sazón',
+    nombre: 'Almuerzos en familia',
+    descripcion: 'Platos rendidores para compartir el domingo.',
+    privada: false,
+    recetas: [128, 130, 133],
+  },
+  {
+    id: 2,
+    idUsuario: 'Invitado Sazón',
+    nombre: 'Antojos dulces',
+    descripcion: 'Para la merienda y los desayunos especiales.',
+    privada: true,
+    recetas: [132, 129],
+  },
+]
+
+export const REPORTES_COMUNIDAD = [
+  {
+    id: 1,
+    tipo: 'comentario',
+    idContenido: 3,
+    idReceta: 128,
+    idUsuario: 5,
+    motivo: 'Spam o publicidad',
+    descripcion: 'Menciona otra marca en todos sus comentarios.',
+    fecha: '2026-12-08T15:20:00.000Z',
+    estado: 'pendiente',
+  },
+  {
+    id: 2,
+    tipo: 'receta',
+    idContenido: 131,
+    idReceta: 131,
+    idUsuario: 2,
+    motivo: 'Contenido engañoso',
+    descripcion: 'El tiempo de preparación no coincide con los pasos.',
+    fecha: '2026-12-06T10:05:00.000Z',
+    estado: 'aprobado',
   },
 ]

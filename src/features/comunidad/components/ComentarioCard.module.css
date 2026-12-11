@@ -5,17 +5,34 @@
   gap: var(--space-sm);
   height: 100%;
   padding: var(--space-md);
+  border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+  border-radius: 1.5rem;
   background: var(--color-surface);
-  border: 1px solid var(--color-bg-secondary);
-  border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
 }
 
-.comentarioHeader {
+.cabecera {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
   gap: var(--space-sm);
+}
+
+.avatar {
+  display: grid;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--color-sidebar-text);
+}
+
+.identidad {
+  flex: 1;
+  min-width: 0;
 }
 
 .autor {
@@ -23,16 +40,19 @@
   overflow-wrap: anywhere;
 }
 
-.estrellas {
-  flex-shrink: 0;
-  color: var(--color-primary);
-  font-family: var(--font-body);
-  letter-spacing: 0.08em;
+.meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
 }
 
-.fecha {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
+.receta {
+  font-weight: 700;
+}
+
+.estrellas {
+  letter-spacing: 0.08em;
+  color: var(--color-primary);
 }
 
 .texto {
@@ -40,20 +60,14 @@
   overflow-wrap: anywhere;
 }
 
-.receta {
-  width: fit-content;
-  font-size: var(--text-sm);
-  font-weight: 700;
-}
-
 .figura {
   overflow: hidden;
-  border-radius: var(--radius-md);
+  border-radius: 1rem;
 }
 
 .figura img {
+  display: block;
   width: 100%;
-  max-height: 24rem;
   aspect-ratio: 4 / 3;
   object-fit: cover;
 }
@@ -62,6 +76,11 @@
   .comunidad-comentario-card {
     padding: var(--space-lg);
   }
+}
+
+:global([data-theme='dark']) .avatar {
+  background: var(--color-accent);
+  color: var(--color-bg-main);
 }
 
 :global([data-theme='dark']) .estrellas {

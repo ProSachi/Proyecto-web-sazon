@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -52,40 +52,53 @@ describe('HU 6.3.3 · servicio de favoritos', () => {
 })
 
 describe('HU 6.3.3 · favoritos entre vistas con React Router', () => {
-  it('lo guardado en /comunidad/recetas/:id aparece en /comunidad/favoritos/perfil sin recargar', async () => {
+  it('lo guardado en /comunidad/recetas/:id aparece en Mis favoritos sin recargar', async () => {
     const usuario = userEvent.setup()
     renderizarEn('/comunidad/recetas/128')
 
     await usuario.click(await screen.findByRole('button', { name: 'Guardar en favoritos' }))
     expect(await screen.findByRole('button', { name: 'Quitar de favoritos' })).toBeTruthy()
-    expect(screen.getByLabelText('1 favoritos')).toBeTruthy()
+    expect(screen.getByLabelText('1 en mis favoritos')).toBeTruthy()
 
-    await usuario.click(screen.getByRole('link', { name: /Mi perfil/ }))
+    await usuario.click(screen.getByRole('link', { name: /Mis favoritos/ }))
 
     const favoritos = await screen.findByRole('list', { name: 'Mis favoritos' })
     expect(within(favoritos).getByRole('article', { name: TITULO })).toBeTruthy()
   })
 
-  it('lo quitado en el perfil se refleja al volver a la receta', async () => {
+  it('lo quitado en Mis favoritos se refleja al volver a la receta', async () => {
     await comunidadService.alternarFavorito('128')
     const usuario = userEvent.setup()
-    renderizarEn('/comunidad/favoritos/perfil')
+    renderizarEn('/comunidad/favoritos')
 
     const favoritos = await screen.findByRole('list', { name: 'Mis favoritos' })
     const tarjeta = within(favoritos).getByRole('article', { name: TITULO })
     await usuario.click(within(tarjeta).getByRole('button', { name: 'Quitar de favoritos' }))
 
     expect(await screen.findByText('Tu colección empieza aquí')).toBeTruthy()
+    await usuario.click(screen.getByRole('link', { name: 'Explorar recetas' }))
 
-    const descubrir = screen.getByRole('list', { name: 'Descubre otras recetas' })
-    const tarjetaDescubrir = within(descubrir).getByRole('article', { name: TITULO })
-    await usuario.click(within(tarjetaDescubrir).getByRole('link', { name: /Ver receta/ }))
+    const ranking = await screen.findByRole('list', { name: 'Recetas mejor valoradas' })
+    await usuario.click(within(ranking).getByRole('link', { name: `Ver ${TITULO}` }))
 
     expect(await screen.findByRole('heading', { level: 1, name: TITULO })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Guardar en favoritos' })).toBeTruthy()
   })
 
-  it('si el servicio falla, revierte, avisa con role="alert" y el perfil no cambia', async () => {
+  it('Mis favoritos resume guardadas, rápidas y rating promedio', async () => {
+    await comunidadService.alternarFavorito('128')
+    await comunidadService.alternarFavorito('131')
+    renderizarEn('/comunidad/favoritos')
+
+    await screen.findByRole('list', { name: 'Mis favoritos' })
+    const valorDe = (etiqueta) => screen.getByText(etiqueta).nextElementSibling.textContent
+
+    expect(valorDe('Guardadas')).toBe('2')
+    expect(valorDe('≤ 30 minutos')).toBe('2')
+    await waitFor(() => expect(valorDe('Rating prom.')).toBe('4.0'))
+  })
+
+  it('si el servicio falla, revierte, avisa con role="alert" y Mis favoritos no cambia', async () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
     const usuario = userEvent.setup()
     renderizarEn('/comunidad/recetas/128')
@@ -95,7 +108,7 @@ describe('HU 6.3.3 · favoritos entre vistas con React Router', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/No pudimos guardar el cambio/)
     expect(screen.getByRole('button', { name: 'Guardar en favoritos' })).toBeTruthy()
 
-    await usuario.click(screen.getByRole('link', { name: /Mi perfil/ }))
+    await usuario.click(screen.getByRole('link', { name: /Mis favoritos/ }))
     expect(await screen.findByText('Tu colección empieza aquí')).toBeTruthy()
   })
 

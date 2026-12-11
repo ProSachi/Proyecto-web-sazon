@@ -1,10 +1,13 @@
 import axiosClient, { TOKEN_KEY, USER_KEY } from '@/core/api/axiosClient'
 import {
+  COLECCIONES_COMUNIDAD,
+  REPORTES_COMUNIDAD,
   RESENAS_COMUNIDAD,
   USUARIOS_COMUNIDAD,
   VALORACIONES_COMUNIDAD,
 } from '@/features/comunidad/services/comunidad'
 import { formatearResumen } from '@/features/comunidad/utils/formatearResumen'
+import { unificarVotos } from '@/features/comunidad/utils/unificarVotos'
 
 const RECURSO_FAVORITOS = '/favoritos'
 
@@ -109,8 +112,9 @@ export function reiniciarFavoritosLocales() {
   favoritosLocales.clear()
 }
 
-const nombreDeUsuario = (idUsuario) =>
-  USUARIOS_COMUNIDAD.find((usuario) => usuario.id === idUsuario)?.nombre ?? 'Usuario'
+export const nombreDeUsuario = (idUsuario) =>
+  USUARIOS_COMUNIDAD.find((usuario) => String(usuario.id) === String(idUsuario))?.nombre ??
+  (Number.isNaN(Number(idUsuario)) ? String(idUsuario) : 'Usuario')
 
 const comentariosLocales = []
 
@@ -132,6 +136,7 @@ const zonaComentarios = {
         comentario: resena.comentario,
         calificacion: resena.calificacion,
         fecha: resena.fecha,
+        ...(resena.imagen ? { imagen: resena.imagen } : {}),
       }))
       return [...comentariosLocales.filter(esDeLaReceta), ...semilla]
     }
@@ -162,11 +167,13 @@ const zonaComentarios = {
       verificarConexionYSesion()
       const creado = { id: `local-${Date.now()}-${comentariosLocales.length}`, ...nuevo }
       comentariosLocales.unshift(creado)
+      registrarVotoLocal({ idReceta, idUsuario, calificacion: puntuacion })
       return creado
     }
 
     try {
       const response = await axiosClient.post('/comunidad', nuevo)
+      await zonaCalificaciones.enviarCalificacion({ idReceta, idUsuario, puntuacion })
       return { ...nuevo, ...response.data }
     } catch (error) {
       console.error('Error creando comentario en comunidad', error)
@@ -177,13 +184,21 @@ const zonaComentarios = {
 
 const calificacionesLocales = []
 
+function registrarVotoLocal({ idReceta, idUsuario, calificacion }) {
+  calificacionesLocales.push({ idReceta: Number(idReceta), idUsuario: String(idUsuario), calificacion })
+}
+
+export function reiniciarCalificacionesLocales() {
+  calificacionesLocales.length = 0
+}
+
 const zonaCalificaciones = {
   async obtenerPromedioReceta(idReceta) {
     const idNum = Number(idReceta)
 
     if (usaModoLocal()) {
       await esperar(LATENCIA_LOCAL_MS)
-      const registros = [...VALORACIONES_COMUNIDAD, ...calificacionesLocales].filter(
+      const registros = unificarVotos([...VALORACIONES_COMUNIDAD, ...calificacionesLocales]).filter(
         (valoracion) => valoracion.idReceta === idNum,
       )
       return formatearResumen(registros)
@@ -195,7 +210,7 @@ const zonaCalificaciones = {
       })
 
       const registros = Array.isArray(response.data) ? response.data : []
-      const filtrados = registros.filter(
+      const filtrados = unificarVotos(registros).filter(
         (item) => Number(item.id_receta ?? item.idReceta) === idNum,
       )
 
@@ -221,7 +236,7 @@ const zonaCalificaciones = {
     if (usaModoLocal()) {
       await esperar(LATENCIA_LOCAL_MS)
       verificarConexionYSesion()
-      calificacionesLocales.push({ idReceta: Number(idReceta), idUsuario, calificacion: puntuacion })
+      registrarVotoLocal({ idReceta, idUsuario, calificacion: puntuacion })
       return registro
     }
 
@@ -230,6 +245,163 @@ const zonaCalificaciones = {
       return response.data
     } catch (error) {
       console.error('Error registrando calificación', error)
+      throw error
+    }
+  },
+}
+
+let coleccionesLocales = structuredClone(COLECCIONES_COMUNIDAD)
+
+export function reiniciarColeccionesLocales() {
+  coleccionesLocales = structuredClone(COLECCIONES_COMUNIDAD)
+}
+
+const siguienteId = (lista) => lista.reduce((maximo, item) => Math.max(maximo, Number(item.id) || 0), 0) + 1
+
+const conRecetaSinDuplicar = (recetas, idReceta) =>
+  recetas.includes(Number(idReceta)) ? recetas : [...recetas, Number(idReceta)]
+
+const idUsuarioSesion = () => {
+  try {
+    const usuario = JSON.parse(localStorage.getItem(USER_KEY) ?? 'null')
+    return String(usuario?.id ?? usuario?.name ?? ID_USUARIO_DEMO)
+  } catch {
+    return ID_USUARIO_DEMO
+  }
+}
+
+const zonaColecciones = {
+  async listarColecciones() {
+    const idUsuario = idUsuarioSesion()
+
+    if (usaModoLocal()) {
+      await esperar(LATENCIA_LOCAL_MS)
+      return structuredClone(coleccionesLocales.filter((coleccion) => coleccion.idUsuario === idUsuario))
+    }
+
+    try {
+      const { data } = await axiosClient.get('/colecciones', { params: { idUsuario } })
+      return data
+    } catch (error) {
+      console.error('Error consultando colecciones', error)
+      throw error
+    }
+  },
+
+  async crearColeccion({ nombre, descripcion = '', privada = false }) {
+    const nueva = { idUsuario: idUsuarioSesion(), nombre: nombre.trim(), descripcion, privada, recetas: [] }
+
+    if (usaModoLocal()) {
+      await esperar(LATENCIA_LOCAL_MS)
+      verificarConexionYSesion()
+      const creada = { ...nueva, id: siguienteId(coleccionesLocales) }
+      coleccionesLocales = [...coleccionesLocales, creada]
+      return structuredClone(creada)
+    }
+
+    try {
+      const { data } = await axiosClient.post('/colecciones', nueva)
+      return data
+    } catch (error) {
+      console.error('Error creando colección', error)
+      throw error
+    }
+  },
+
+  async agregarRecetaAColeccion(idReceta, idColeccion) {
+    if (usaModoLocal()) {
+      await esperar(LATENCIA_LOCAL_MS)
+      verificarConexionYSesion()
+      const actual = coleccionesLocales.find((coleccion) => coleccion.id === Number(idColeccion))
+      if (!actual) throw new Error(`La colección ${idColeccion} no existe`)
+      const actualizada = { ...actual, recetas: conRecetaSinDuplicar(actual.recetas, idReceta) }
+      coleccionesLocales = coleccionesLocales.map((coleccion) =>
+        coleccion.id === actual.id ? actualizada : coleccion,
+      )
+      return structuredClone(actualizada)
+    }
+
+    try {
+      const { data: actual } = await axiosClient.get(`/colecciones/${idColeccion}`)
+      const { data } = await axiosClient.put(`/colecciones/${idColeccion}`, {
+        ...actual,
+        recetas: conRecetaSinDuplicar(actual.recetas.map(Number), idReceta),
+      })
+      return data
+    } catch (error) {
+      console.error('Error agregando receta a la colección', error)
+      throw error
+    }
+  },
+}
+
+let reportesLocales = structuredClone(REPORTES_COMUNIDAD)
+
+export function reiniciarReportesLocales() {
+  reportesLocales = structuredClone(REPORTES_COMUNIDAD)
+}
+
+const zonaReportes = {
+  async listarReportes() {
+    if (usaModoLocal()) {
+      await esperar(LATENCIA_LOCAL_MS)
+      return structuredClone(reportesLocales)
+    }
+
+    try {
+      const { data } = await axiosClient.get('/reportes')
+      return data
+    } catch (error) {
+      console.error('Error consultando reportes', error)
+      throw error
+    }
+  },
+
+  async enviarReporte({ tipo, idContenido, idReceta, motivo, descripcion }) {
+    const reporte = {
+      tipo,
+      idContenido,
+      idReceta: Number(idReceta),
+      idUsuario: idUsuarioSesion(),
+      motivo,
+      descripcion: descripcion.trim(),
+      fecha: new Date().toISOString(),
+      estado: 'pendiente',
+    }
+
+    if (usaModoLocal()) {
+      await esperar(LATENCIA_LOCAL_MS)
+      verificarConexionYSesion()
+      const creado = { ...reporte, id: siguienteId(reportesLocales) }
+      reportesLocales = [creado, ...reportesLocales]
+      return structuredClone(creado)
+    }
+
+    try {
+      const { data } = await axiosClient.post('/reportes', reporte)
+      return data
+    } catch (error) {
+      console.error('Error enviando reporte', error)
+      throw error
+    }
+  },
+
+  async actualizarEstadoReporte(idReporte, estado) {
+    if (usaModoLocal()) {
+      await esperar(LATENCIA_LOCAL_MS)
+      verificarConexionYSesion()
+      const actual = reportesLocales.find((reporte) => reporte.id === Number(idReporte))
+      if (!actual) throw new Error(`El reporte ${idReporte} no existe`)
+      const actualizado = { ...actual, estado }
+      reportesLocales = reportesLocales.map((reporte) => (reporte.id === actual.id ? actualizado : reporte))
+      return structuredClone(actualizado)
+    }
+
+    try {
+      const { data } = await axiosClient.patch(`/reportes/${idReporte}`, { estado })
+      return data
+    } catch (error) {
+      console.error('Error actualizando reporte', error)
       throw error
     }
   },
@@ -249,4 +421,6 @@ export const comunidadService = {
   ...zonaFavoritos,
   ...zonaComentarios,
   ...zonaCalificaciones,
+  ...zonaColecciones,
+  ...zonaReportes,
 }

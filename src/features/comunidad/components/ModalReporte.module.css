@@ -1,0 +1,55 @@
+.comunidad-reporte {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.boton,
+.icono {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.boton {
+  padding: 0.5rem 0.875rem;
+  border-color: color-mix(in srgb, var(--color-sidebar-text) 35%, transparent);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-sidebar-text);
+}
+
+.icono {
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+}
+
+.boton:hover,
+.icono:hover {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.boton:hover {
+  color: var(--color-sidebar-text);
+  background: color-mix(in srgb, var(--color-danger) 70%, transparent);
+}
+
+.confirmacion {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-primary-light);
+}
+
+:global([data-theme='dark']) .confirmacion {
+  color: var(--color-accent);
+}

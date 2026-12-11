@@ -45,6 +45,8 @@
   display: flex;
   justify-content: flex-end;
   margin-bottom: var(--space-md);
+  position: relative;
+  z-index: 2;
 }
 
 .contenido {
