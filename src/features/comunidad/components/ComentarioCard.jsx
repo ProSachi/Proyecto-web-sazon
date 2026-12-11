@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import ConfirmarEliminar from '@/features/comunidad/components/ConfirmarEliminar'
+import FotoComentario from '@/features/comunidad/components/FotoComentario'
 import ModalReporte from '@/features/comunidad/components/ModalReporte'
 import { useInclinacion3D } from '@/features/comunidad/hooks/useInclinacion3D'
 import { buscarReceta } from '@/features/comunidad/services/comunidad'
@@ -67,11 +68,7 @@ function ComentarioCard({ comentario = {}, conReceta = false, onEliminar }) {
         <span aria-hidden="true">{'★'.repeat(estrellas) + '☆'.repeat(5 - estrellas)}</span>
       </span>
       <p className={styles.texto}>{texto}</p>
-      {foto && (
-        <figure className={styles.figura}>
-          <img src={foto} alt={`Plato de ${autor}`} loading="lazy" />
-        </figure>
-      )}
+      <FotoComentario foto={foto} autor={autor} receta={recetaDelComentario} />
     </article>
   )
 }
