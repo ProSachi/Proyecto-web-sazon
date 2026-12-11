@@ -1,0 +1,23 @@
+.comunidad-boton-coleccion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid color-mix(in srgb, var(--color-sidebar-text) 35%, transparent);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-sidebar-text) 12%, transparent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-sidebar-text);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.comunidad-boton-coleccion:hover {
+  background: color-mix(in srgb, var(--color-sidebar-text) 22%, transparent);
+}
+
+.nota {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
