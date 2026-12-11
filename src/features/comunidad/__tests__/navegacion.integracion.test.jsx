@@ -39,57 +39,61 @@ afterEach(() => {
 
 describe('Navegación de Comunidad por pestañas', () => {
   it('muestra una pestaña por tabla, sin nombres de integrantes', () => {
-    renderizarEn('/comunidad/favoritos')
+    renderizarEn('/comunidad/valoraciones')
 
-    const enlaces = within(pestanas()).getAllByRole('link').map((enlace) => enlace.textContent)
-    expect(enlaces).toEqual(['Favoritos', 'Calificaciones', 'Comentarios'])
+    const nombres = within(pestanas())
+      .getAllByRole('link')
+      .map((enlace) => enlace.textContent)
+    expect(nombres).toEqual(['Valoraciones', 'Comentarios', 'Mis colecciones', 'Mis favoritos', 'Moderación'])
   })
 
-  it('/comunidad redirige a Favoritos y marca su pestaña', async () => {
+  it('/comunidad redirige a Valoraciones y marca su pestaña', async () => {
     renderizarEn('/comunidad')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Tus recetas favoritas' })).toBeTruthy()
-    expect(pestanaActiva().textContent).toBe('Favoritos')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Califica y descubre' })).toBeTruthy()
+    expect(pestanaActiva().textContent).toBe('Valoraciones')
   })
 
-  it('las pestañas llevan a Calificaciones y Comentarios', async () => {
+  it.each([
+    ['Comentarios', 'Lo que dice la comunidad'],
+    ['Mis colecciones', 'Mis colecciones'],
+    ['Mis favoritos', 'Mis favoritos guardados'],
+    ['Moderación', 'Reportes y moderación'],
+  ])('la pestaña %s abre su pantalla', async (pestana, titulo) => {
     const usuario = userEvent.setup()
-    renderizarEn('/comunidad/favoritos')
+    renderizarEn('/comunidad/valoraciones')
 
-    await usuario.click(within(pestanas()).getByRole('link', { name: 'Calificaciones' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Califica y descubre' })).toBeTruthy()
-    expect(pestanaActiva().textContent).toBe('Calificaciones')
+    await usuario.click(within(pestanas()).getByRole('link', { name: new RegExp(`^${pestana}`) }))
 
-    await usuario.click(within(pestanas()).getByRole('link', { name: 'Comentarios' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Lo que dice la comunidad' })).toBeTruthy()
-    expect(pestanaActiva().textContent).toBe('Comentarios')
+    expect(await screen.findByRole('heading', { level: 1, name: titulo })).toBeTruthy()
+    expect(pestanaActiva().textContent).toMatch(new RegExp(`^${pestana}`))
   })
 
   it('el detalle de receta muestra el contador de favoritos en la pestaña sin marcar ninguna', async () => {
     await comunidadService.alternarFavorito('128')
     renderizarEn('/comunidad/recetas/128')
 
-    expect(await within(pestanas()).findByLabelText('1 en favoritos')).toBeTruthy()
+    expect(await within(pestanas()).findByLabelText('1 en mis favoritos')).toBeTruthy()
     expect(within(pestanas()).queryByRole('link', { current: 'page' })).toBeNull()
   })
 
-  it('Calificaciones ordena las recetas por promedio y enlaza a su detalle', async () => {
+  it('Valoraciones muestra tarjetas con foto ordenadas por ranking ponderado', async () => {
     const usuario = userEvent.setup()
-    renderizarEn('/comunidad/calificaciones')
+    renderizarEn('/comunidad/valoraciones')
 
     const ranking = await screen.findByRole('list', { name: 'Recetas mejor valoradas' })
-    const nombres = within(ranking)
-      .getAllByRole('listitem')
-      .map((fila) => within(fila).getAllByRole('link')[0].textContent)
-    expect(nombres).toHaveLength(6)
-    expect(nombres[0]).toBe('Brownies de chocolate')
-    expect(nombres.at(-1)).toBe('Ensalada fresca de atún')
+    const tarjetas = within(ranking).getAllByRole('article')
+    expect(tarjetas).toHaveLength(6)
+    expect(tarjetas[0].getAttribute('aria-label')).toBe('Lasaña casera de pollo')
+    expect(tarjetas.at(-1).getAttribute('aria-label')).toBe('Ensalada fresca de atún')
+    expect(within(tarjetas[0]).getByRole('img', { name: 'Lasaña casera de pollo' })).toBeTruthy()
+    expect(within(tarjetas[0]).getByText('#1')).toBeTruthy()
 
-    await usuario.click(within(ranking).getByRole('link', { name: 'Calificar Lasaña casera de pollo' }))
+    await usuario.click(within(tarjetas[0]).getByRole('link', { name: 'Ver Lasaña casera de pollo' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Lasaña casera de pollo' })).toBeTruthy()
   })
 
-  it('Comentarios muestra los comentarios de todas las recetas con enlace a cada una', async () => {
+  it('Comentarios muestra los de todas las recetas y se filtran por receta y por foto', async () => {
     const usuario = userEvent.setup()
     renderizarEn('/comunidad/comentarios')
 
@@ -97,7 +101,14 @@ describe('Navegación de Comunidad por pestañas', () => {
     expect(within(lista).getAllByRole('article')).toHaveLength(6)
     expect(screen.queryByRole('button', { name: 'Publicar Valoración' })).toBeNull()
 
-    await usuario.click(within(lista).getByRole('link', { name: 'Arepas de choclo rellenas' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Arepas de choclo rellenas' })).toBeTruthy()
+    await usuario.click(screen.getByRole('button', { name: 'Con foto (3)' }))
+    expect(within(lista).getAllByRole('article')).toHaveLength(3)
+
+    await usuario.selectOptions(screen.getByLabelText('Filtrando por receta'), 'Lasaña casera de pollo')
+    expect(within(lista).getAllByRole('article')).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Recientes (1)' })).toBeTruthy()
+
+    await usuario.click(within(lista).getByRole('link', { name: 'Lasaña casera de pollo' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Lasaña casera de pollo' })).toBeTruthy()
   })
 })

@@ -6,7 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TOKEN_KEY, USER_KEY } from '@/core/api/axiosClient'
 import { AuthProvider } from '@/core/context/AuthContext'
 import ComunidadRutas from '@/features/comunidad/routes/ComunidadRutas'
-import { reiniciarComentariosLocales } from '@/features/comunidad/services/comunidadService'
+import {
+  reiniciarCalificacionesLocales,
+  reiniciarComentariosLocales,
+} from '@/features/comunidad/services/comunidadService'
 import { validarImagen } from '@/features/comunidad/utils/validarImagen'
 
 vi.mock('@/features/comunidad/components/hero/Modelos3D', () => ({ default: () => null }))
@@ -31,6 +34,7 @@ beforeEach(() => {
   localStorage.setItem(TOKEN_KEY, 'demo-token')
   localStorage.setItem(USER_KEY, JSON.stringify({ name: 'Invitado Sazón', role: 'viewer' }))
   reiniciarComentariosLocales()
+  reiniciarCalificacionesLocales()
 })
 
 afterEach(() => {
@@ -123,19 +127,35 @@ describe('HU 6.2.3 · validación de imágenes', () => {
   })
 })
 
-describe('Detalle de receta · calificaciones y comentarios juntos', () => {
-  it('muestra el promedio de la receta y suma la nueva calificación', async () => {
+describe('Detalle de receta · voto único con la reseña', () => {
+  const publicar = async (usuario, estrellas, texto) => {
+    await usuario.click(screen.getByRole('radio', { name: new RegExp(`^${estrellas} de 5 estrellas`) }))
+    await usuario.type(screen.getByRole('textbox'), texto)
+    await usuario.click(screen.getByRole('button', { name: 'Publicar Valoración' }))
+    await screen.findByRole('status')
+  }
+
+  it('las estrellas de la reseña cuentan en el promedio de la receta', async () => {
     const usuario = userEvent.setup()
     renderizarComentarios()
-
     expect(await screen.findByLabelText('Promedio 4.6 de 5 estrellas')).toBeTruthy()
 
-    const calificador = screen.getByRole('region', { name: 'Calificar receta' })
-    await usuario.click(within(calificador).getByRole('button', { name: '1 estrella' }))
-    await usuario.click(within(calificador).getByRole('button', { name: 'Enviar calificación' }))
+    await publicar(usuario, 1, 'Me quedó salada')
 
-    expect(await screen.findByText('Calificación procesada correctamente.')).toBeTruthy()
     expect(await screen.findByLabelText('Promedio 4.1 de 5 estrellas')).toBeTruthy()
+    expect(screen.getByText('4.1 · 8 valoraciones')).toBeTruthy()
+  })
+
+  it('si el mismo usuario vuelve a publicar, reemplaza su voto en lugar de sumar otro', async () => {
+    const usuario = userEvent.setup()
+    renderizarComentarios()
+    await screen.findByLabelText('Promedio 4.6 de 5 estrellas')
+
+    await publicar(usuario, 1, 'Primera vez')
+    await screen.findByText('4.1 · 8 valoraciones')
+    await publicar(usuario, 5, 'Segunda vez, ya me salió')
+
+    expect(await screen.findByText('4.6 · 8 valoraciones')).toBeTruthy()
   })
 
   it('solo lista los comentarios de esa receta', async () => {
