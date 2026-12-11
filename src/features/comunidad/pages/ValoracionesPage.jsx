@@ -8,24 +8,24 @@ import {
   USUARIOS_COMUNIDAD,
   VALORACIONES_COMUNIDAD,
 } from '@/features/comunidad/services/comunidad'
-import styles from './CalificacionesPage.module.css'
+import styles from './PaginaComunidad.module.css'
 
 const RECETA_SEMILLA = RECETAS_COMUNIDAD[0]
 
-function CalificacionesPage() {
+function ValoracionesPage() {
   return (
-    <section className={styles.module}>
+    <section className={styles.pagina}>
       <EncabezadoComunidad
-        etiqueta="Calificaciones · Comunidad"
+        etiqueta="Valoraciones · Comunidad"
         icono={<IconoEstrella lleno tamano={14} />}
         titulo="Califica y descubre"
-        descripcion="Mira cómo valora la comunidad cada receta y entra a calificar las que ya preparaste."
+        descripcion="Las recetas mejor valoradas por la comunidad. Entra a la que preparaste y deja tu reseña con estrellas: tu voto cuenta en el promedio."
       />
 
       <section className={styles.seccion} aria-labelledby="ranking-titulo">
         <SeccionTitulo
           id="ranking-titulo"
-          sobretitulo="Valoraciones"
+          sobretitulo="Ranking ponderado"
           titulo="Las mejor valoradas"
           complemento={`${RECETAS_COMUNIDAD.length} recetas`}
         />
@@ -42,4 +42,4 @@ function CalificacionesPage() {
   )
 }
 
-export default CalificacionesPage
+export default ValoracionesPage
