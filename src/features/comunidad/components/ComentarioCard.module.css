@@ -1,0 +1,72 @@
+.comentario {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-bg-secondary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.detalleComentario {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+}
+
+.autor {
+  color: var(--color-green-night);
+  font-weight: 700;
+}
+
+.detalleComentario time {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.textoComentario {
+  overflow-wrap: anywhere;
+}
+
+.puntuacionComentario {
+  color: var(--color-primary-light);
+  letter-spacing: 0.08em;
+}
+
+.etiquetaAccesible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.figura {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.figura img {
+  width: 100%;
+  max-height: 24rem;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+@media (min-width: 768px) {
+  .comentario {
+    padding: var(--space-lg);
+  }
+
+  .figura {
+    max-width: 38rem;
+  }
+}
