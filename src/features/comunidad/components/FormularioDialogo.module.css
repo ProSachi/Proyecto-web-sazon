@@ -1,0 +1,120 @@
+.formulario {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.grupo {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+  border: 0;
+}
+
+.leyenda,
+.etiqueta {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.leyenda {
+  float: left;
+  width: 100%;
+  margin-bottom: var(--space-xs);
+}
+
+.campo {
+  width: 100%;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--color-bg-secondary);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-main);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.campo:focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 2px;
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--color-bg-secondary);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.opcion:has(input:checked) {
+  border-color: var(--color-primary-light);
+  background: color-mix(in srgb, var(--color-primary-light) 10%, transparent);
+}
+
+.opcionTexto {
+  display: grid;
+}
+
+.opcionTexto small {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+}
+
+.secundario,
+.primario {
+  padding: 0.625rem 1.125rem;
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.secundario {
+  border: 1px solid var(--color-bg-secondary);
+  background: transparent;
+  color: var(--color-text);
+}
+
+.primario {
+  border: 0;
+  background: var(--color-primary-light);
+  color: var(--color-sidebar-text);
+}
+
+.primario:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.error {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-danger);
+}
+
+.exito {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-primary-light);
+}
+
+:global([data-theme='dark']) .primario {
+  background: var(--color-accent);
+  color: var(--color-bg-main);
+}
+
+:global([data-theme='dark']) .exito {
+  color: var(--color-accent);
+}
+
+:global([data-theme='dark']) .opcion:has(input:checked) {
+  border-color: var(--color-accent);
+}

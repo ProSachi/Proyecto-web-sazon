@@ -1,0 +1,13 @@
+.modulo {
+  display: grid;
+  gap: var(--space-md);
+  max-width: 80rem;
+  margin: 0 auto;
+  padding-bottom: var(--space-xl);
+}
+
+@media (min-width: 1024px) {
+  .modulo {
+    gap: 1.25rem;
+  }
+}
