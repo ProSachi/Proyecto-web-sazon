@@ -18,7 +18,7 @@ function SemillaComunidad({ valoraciones, recetas, usuarios, idReceta }) {
         </span>
       </header>
 
-      <div className={styles.tableWrap}>
+      <div className={styles.tableWrap} role="region" aria-label="Tabla de la semilla de calificaciones" tabIndex={0}>
         <table>
           <thead>
             <tr>
