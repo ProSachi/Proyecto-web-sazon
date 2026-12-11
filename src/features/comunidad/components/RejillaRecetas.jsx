@@ -1,9 +1,13 @@
+import RellenoRejilla from '@/features/comunidad/components/RellenoRejilla'
 import TarjetaReceta from '@/features/comunidad/components/TarjetaReceta'
+import { useHuecosRejilla } from '@/features/comunidad/hooks/useHuecosRejilla'
 import styles from './RejillaRecetas.module.css'
 
-function RejillaRecetas({ recetas, etiqueta, resumenes, conPuesto = false }) {
+function RejillaRecetas({ recetas, etiqueta, resumenes, conPuesto = false, relleno }) {
+  const { ref, huecos } = useHuecosRejilla(recetas.length)
+
   return (
-    <ul className={styles.rejilla} aria-label={etiqueta}>
+    <ul ref={ref} className={styles.rejilla} aria-label={etiqueta}>
       {recetas.map((receta, indice) => (
         <li key={receta.id}>
           <TarjetaReceta
@@ -13,6 +17,7 @@ function RejillaRecetas({ recetas, etiqueta, resumenes, conPuesto = false }) {
           />
         </li>
       ))}
+      {relleno && <RellenoRejilla huecos={huecos} {...relleno} />}
     </ul>
   )
 }

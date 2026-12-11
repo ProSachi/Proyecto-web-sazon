@@ -2,13 +2,16 @@ import { Link } from 'react-router-dom'
 import EncabezadoComunidad, { PanelDato } from '@/features/comunidad/components/EncabezadoComunidad'
 import EstadoVista from '@/features/comunidad/components/EstadoVista'
 import { IconoCarpeta } from '@/features/comunidad/components/Iconos'
+import RellenoRejilla from '@/features/comunidad/components/RellenoRejilla'
 import SeccionTitulo from '@/features/comunidad/components/SeccionTitulo'
 import TarjetaColeccion from '@/features/comunidad/components/TarjetaColeccion'
 import { useColecciones } from '@/features/comunidad/hooks/useColecciones'
+import { useHuecosRejilla } from '@/features/comunidad/hooks/useHuecosRejilla'
 import styles from './PaginaComunidad.module.css'
 
 function ColeccionesPage() {
   const { colecciones, cargando, error, vacio, aviso, errorAccion, eliminarColeccion, quitarReceta } = useColecciones()
+  const { ref, huecos } = useHuecosRejilla(colecciones.length)
   const totalRecetas = colecciones.reduce((suma, coleccion) => suma + coleccion.recetas.length, 0)
 
   return (
@@ -42,12 +45,20 @@ function ColeccionesPage() {
           />
         )}
         {!cargando && !error && !vacio && (
-          <ul className={styles.rejilla} aria-label="Mis colecciones">
+          <ul ref={ref} className={styles.rejilla} aria-label="Mis colecciones">
             {colecciones.map((coleccion) => (
               <li key={coleccion.id}>
                 <TarjetaColeccion coleccion={coleccion} onEliminar={eliminarColeccion} onQuitarReceta={quitarReceta} />
               </li>
             ))}
+            <RellenoRejilla
+              huecos={huecos}
+              icono={<IconoCarpeta tamano={22} />}
+              titulo="Arma otra colección"
+              mensaje="Abre una receta y usa «Guardar en colección» para crear una nueva."
+              ruta="/comunidad/valoraciones"
+              accion="Elegir receta"
+            />
           </ul>
         )}
       </section>
